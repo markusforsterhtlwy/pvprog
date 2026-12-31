@@ -1,6 +1,6 @@
 {
   "domain": "pvprog",
-  "name": "PVPROG",
+  "name": "PVPROG – Solar forecast Austria",
   "codeowners": ["@markusforsterhtlwy"],
   "config_flow": true,
   "documentation": "https://github.com/markusforsterhtlwy/pvprog/blob/main/docs/home-assistant.md",

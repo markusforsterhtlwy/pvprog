@@ -55,7 +55,7 @@ class PVProgEntity(CoordinatorEntity):
             "identifiers": {(DOMAIN, identifier)},
             "name": name,
             "manufacturer": "PVPROG",
-            "model": "PV Forecast OÖ",
+            "model": "Solar forecast Austria",
             "entry_type": DeviceEntryType.SERVICE,
             "sw_version": VERSION,
         }
