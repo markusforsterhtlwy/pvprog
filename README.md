@@ -1,12 +1,11 @@
-# PVPROG – PV Forecast Austria
+# PVPROG – Solar production forecast for Austria
 
 Native Home-Assistant-Integration: [Releases](https://github.com/markusforsterhtlwy/pvprog/releases) · [Installation](docs/home-assistant.md) · [Pakete und Lizenzen](THIRD_PARTY_NOTICES.md) · [MIT-Lizenz](LICENSE)
 
 PVPROG berechnet eine lokale PV-Energieprognose für Home Assistant für die nächsten **sieben Tage**. Der Zeitraum ist von **1 bis 7 Tagen** einstellbar. Die Ausgabe erfolgt in **15-Minuten-Intervallen**, getrennt nach Modulflächen und Wechselrichtern sowie für die Gesamtanlage.
 
-**Aktuelle Horizontgrundlage ist Voibos.** Gelände- und Oberflächenprofile werden je Modulposition und -höhe abgerufen, geprüft und dauerhaft lokal gespeichert. Die PV-Berechnung erfolgt mit pvlib auf dem eigenen Rechner. Der direkte Import von OÖ-DGM und BEV-DOM ist vorerst verworfen und nicht Bestandteil der aktiven Implementierung.
+**Aktuelle Horizontgrundlage ist Voibos.** Gelände- und Oberflächenprofile werden je Modulposition und -höhe abgerufen, geprüft und dauerhaft lokal gespeichert. Die PV-Berechnung erfolgt mit pvlib auf dem eigenen Rechner.
 
-Das ursprüngliche [Konzeptgespräch](https://chatgpt.com/c/6b336bb6-feb0-83ed-aa5f-b45d7bf33c8e) bildet die fachliche Grundlage. Die Entscheidung für Voibos ersetzt dessen ursprünglichen Plan zur eigenen Rasterverarbeitung.
 
 ## Stand der Umsetzung: Version 0.9.0
 
