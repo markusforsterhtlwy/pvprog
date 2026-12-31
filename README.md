@@ -4,6 +4,9 @@
 
 Wie viel Solarstrom ist heute noch zu erwarten? Welchen Ertrag bringt der morgige Tag? PVPROG berechnet für PV-Anlagen in Österreich eine Prognose für bis zu **sieben Tage**. Dabei berücksichtigt die Integration Wetter, Ausrichtung und Neigung deiner Module sowie die Verschattung durch den örtlichen Horizont.
 
+Warum eine weitere Applikation, obwohl es bereits sehr viele Apps für die PV-Prognose gibt?
+Bei Standorten mit exponiertem Standort (z.B. starke Verschattung durch Horizont) liefern die meisten Modell sehr ungenaue Daten, da der Horizont oft nicht oder nicht ausreichend berücksichtigt wird. Daher dieser Versuch, mittels öffentlich verfügbarer Geländemodell bessere Prognosen zu erzielen.
+
 Du richtest deine Anlage direkt in Home Assistant ein. Die Berechnung läuft in deiner Home-Assistant-Installation; die Ergebnisse stehen als Sensoren und als Solarprognose im **Energie-Dashboard** bereit.
 
 [Installation und Einrichtung](docs/home-assistant.md) · [Downloads](https://github.com/markusforsterhtlwy/pvprog/releases/latest) · [Pakete und Lizenzen](THIRD_PARTY_NOTICES.md)
