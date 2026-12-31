@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "forecast_days": 7,
+  "site": {
+    "name": "Beispielanlage Linz – fiktive Konfiguration",
+    "latitude": 48.3069,
+    "longitude": 14.2858,
+    "elevation_m": 270,
+    "timezone": "Europe/Vienna",
+    "albedo": 0.2
+  },
+  "horizon": {
+    "source": "voibos",
+    "cache_days": 365,
+    "voibos": {"profile": "combined", "retry_hours": 24}
+  },
+  "inverters": [
+    {"id": "wr1", "ac_power_w": 8000, "efficiency": 0.96, "startup_dc_w": 20}
+  ],
+  "arrays": [
+    {
+      "id": "ost",
+      "inverter_id": "wr1",
+      "peak_power_kwp": 5,
+      "tilt_deg": 25,
+      "azimuth_deg": 90,
+      "height_above_ground_m": 8,
+      "temperature_coefficient_per_k": -0.0035,
+      "loss_fraction": 0.08,
+      "temperature_u0": 25,
+      "temperature_u1": 6.84,
+      "manual_horizon": [
+        {"azimuth_deg": 0, "elevation_deg": 0},
+        {"azimuth_deg": 60, "elevation_deg": 0},
+        {"azimuth_deg": 90, "elevation_deg": 15},
+        {"azimuth_deg": 120, "elevation_deg": 0},
+        {"azimuth_deg": 270, "elevation_deg": 0}
+      ]
+    },
+    {
+      "id": "west",
+      "inverter_id": "wr1",
+      "peak_power_kwp": 5,
+      "tilt_deg": 25,
+      "azimuth_deg": 270,
+      "height_above_ground_m": 8
+    }
+  ]
+}

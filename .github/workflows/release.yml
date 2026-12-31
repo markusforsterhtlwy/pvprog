@@ -1,0 +1,41 @@
+name: Publish PVPROG release
+on:
+  push:
+    tags:
+      - '[0-9]*'
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/test.yml
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Validate tag and bundled engine
+        run: python scripts/build-ha-integration.py --check --release-tag "$GITHUB_REF_NAME"
+      - name: Build Marketplace and manual packages
+        run: |
+          python scripts/build-ha-integration.py --layout marketplace --output dist/pvprog.zip
+          python scripts/build-ha-integration.py --output dist/pvprog-home-assistant.zip
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dependencies-*
+          path: dist
+          merge-multiple: true
+      - name: Assemble release files and checksums
+        run: python scripts/prepare-release.py
+      - name: Publish tested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/pvprog.zip dist/pvprog-home-assistant.zip dist/SHA256SUMS dist/dependencies-*.json dist/LICENSE dist/THIRD_PARTY_NOTICES.md --verify-tag --title "PVPROG $GITHUB_REF_NAME" --notes-file dist/release-notes.md

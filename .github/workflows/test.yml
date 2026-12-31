@@ -1,0 +1,55 @@
+name: Test PVPROG
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]"
+      - run: python scripts/build-ha-integration.py --check
+      - run: python -m ruff check src custom_components tests scripts
+      - run: python -m pytest -q --ignore=tests/ha_runtime
+      - run: python scripts/collect-licenses.py --output dist/dependencies-windows-python310.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependencies-windows-python310
+          path: dist/dependencies-windows-python310.json
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -e ".[dev]" pytest-homeassistant-custom-component==0.13.375
+      - run: python -m pip install pandas==2.3.3 pvlib==0.15.2 pydantic==2.14.4
+      - run: python -m pytest -c pytest-ha.ini tests/ha_runtime -q
+      - run: python scripts/collect-licenses.py --output dist/dependencies-ha2026-10-python314.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependencies-ha2026-10-python314
+          path: dist/dependencies-ha2026-10-python314.json
+  config-flow-2026-12:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install homeassistant==2026.12.4 pandas==2.3.3 pvlib==0.15.2 pydantic==2.14.4
+      - run: python scripts/check-ha-config-flow.py
+      - run: python scripts/collect-licenses.py --output dist/dependencies-ha2026-12-python314.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependencies-ha2026-12-python314
+          path: dist/dependencies-ha2026-12-python314.json

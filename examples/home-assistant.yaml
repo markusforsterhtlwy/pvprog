@@ -1,0 +1,52 @@
+# In configuration.yaml unter dem bestehenden rest:-Schlüssel zusammenführen.
+# PVPROG_HOST durch die vom HA-Rechner erreichbare Adresse des Diensts ersetzen.
+rest:
+  - resource: http://PVPROG_HOST:8765/forecast
+    scan_interval: 300
+    timeout: 15
+    sensor:
+      - name: PVPROG Prognoseleistung
+        unique_id: pvprog_forecast_power
+        value_template: "{{ value_json.summary.forecast_power_w }}"
+        unit_of_measurement: W
+        device_class: power
+      - name: PVPROG Energie nächste Stunde
+        unique_id: pvprog_energy_next_hour
+        value_template: "{{ value_json.summary.energy_next_hour_kwh }}"
+        unit_of_measurement: kWh
+        device_class: energy
+      - name: PVPROG Restproduktion heute
+        unique_id: pvprog_energy_remaining_today
+        value_template: "{{ value_json.summary.energy_remaining_today_kwh }}"
+        unit_of_measurement: kWh
+        device_class: energy
+      - name: PVPROG Ertrag morgen
+        unique_id: pvprog_energy_tomorrow
+        value_template: >-
+          {{ value_json.summary.energy_tomorrow_kwh
+             if value_json.summary.energy_tomorrow_kwh is not none else 'unknown' }}
+        unit_of_measurement: kWh
+        device_class: energy
+      - name: PVPROG Energie nächste 24 Stunden
+        unique_id: pvprog_energy_next_24h
+        value_template: "{{ value_json.summary.energy_next_24h_kwh }}"
+        unit_of_measurement: kWh
+        device_class: energy
+      - name: PVPROG Energie nächste 48 Stunden
+        unique_id: pvprog_energy_next_48h
+        value_template: "{{ value_json.summary.energy_next_48h_kwh }}"
+        unit_of_measurement: kWh
+        device_class: energy
+      - name: PVPROG Status
+        unique_id: pvprog_status
+        value_template: "{{ value_json.status }}"
+        json_attributes:
+          - generated_at
+          - forecast_start
+          - forecast_end
+          - weather
+          - horizon
+          - warnings
+          - summary
+      # Der vollständige Verlauf ist zusätzlich über /forecast verfügbar.
+      # Bei Bedarf intervals als json_attribute aufnehmen; erhöht die Recorder-Datenmenge.

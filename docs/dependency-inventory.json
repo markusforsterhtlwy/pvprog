@@ -1,0 +1,660 @@
+{
+  "scope": "Installed Python distributions; environment-specific, not a universal HA lock",
+  "python": "3.10.6",
+  "platform": "Windows",
+  "packages": [
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "annotated-types/annotated_types-0.8.0.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/annotated-types/0.8.0/"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "role": "runtime",
+      "license": "MPL-2.0",
+      "license_expression": null,
+      "license_files": [
+        "certifi/certifi-2026.11.20.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/certifi/2026.11.20/"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "charset-normalizer/charset_normalizer-3.5.3.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/charset-normalizer/3.5.3/"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "role": "development/test",
+      "license": "BSD-3-Clause",
+      "license_expression": null,
+      "license_files": [
+        "colorama/colorama-0.4.6.dist-info/licenses/LICENSE.txt"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/colorama/0.4.6/"
+    },
+    {
+      "name": "exceptiongroup",
+      "version": "1.3.2",
+      "role": "development/test",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "exceptiongroup/exceptiongroup-1.3.2.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "typing-extensions >= 4.6.0; python_version < '3.13'",
+        "pytest >= 6 ; extra == \"test\""
+      ],
+      "source": "https://pypi.org/project/exceptiongroup/1.3.2/"
+    },
+    {
+      "name": "h5py",
+      "version": "3.16.0",
+      "role": "runtime",
+      "license": "BSD-3-Clause",
+      "license_expression": "BSD-3-Clause",
+      "license_files": [
+        "h5py/h5py-3.16.0.dist-info/licenses/LICENSE",
+        "h5py/h5py-3.16.0.dist-info/licenses/licenses/hdf5.txt",
+        "h5py/h5py-3.16.0.dist-info/licenses/licenses/license.txt",
+        "h5py/h5py-3.16.0.dist-info/licenses/licenses/pytables.txt",
+        "h5py/h5py-3.16.0.dist-info/licenses/licenses/python.txt",
+        "h5py/h5py-3.16.0.dist-info/licenses/licenses/stdint.txt",
+        "h5py/h5py-3.16.0.dist-info/licenses/lzf/LICENSE.txt"
+      ],
+      "requires_dist": [
+        "numpy>=1.21.2"
+      ],
+      "source": "https://pypi.org/project/h5py/3.16.0/"
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "role": "runtime",
+      "license": "BSD-3-Clause",
+      "license_expression": "BSD-3-Clause",
+      "license_files": [
+        "idna/idna-3.22.dist-info/licenses/LICENSE.md"
+      ],
+      "requires_dist": [
+        "ruff >= 0.16.0 ; extra == \"all\"",
+        "mypy >= 1.11.2 ; extra == \"all\"",
+        "ty >= 0.0.37 ; extra == \"all\"",
+        "pytest >= 8.3.2 ; extra == \"all\"",
+        "hypothesis >= 6.141.1 ; extra == \"all\"",
+        "coverage >= 7.10.0 ; extra == \"all\""
+      ],
+      "source": "https://pypi.org/project/idna/3.22/"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "role": "development/test",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "iniconfig/iniconfig-2.3.1.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/iniconfig/2.3.1/"
+    },
+    {
+      "name": "numpy",
+      "version": "2.2.6",
+      "role": "runtime",
+      "license": "BSD-3-Clause (additional bundled notices apply)",
+      "license_expression": null,
+      "license_files": [
+        "numpy/numpy-2.2.6.dist-info/LICENSE.txt",
+        "numpy/numpy/_core/include/numpy/random/LICENSE.txt",
+        "numpy/numpy/ma/LICENSE",
+        "numpy/numpy/random/LICENSE.md"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/numpy/2.2.6/"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "role": "development/test",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "license_expression": "Apache-2.0 OR BSD-2-Clause",
+      "license_files": [
+        "packaging/packaging-26.4.dist-info/licenses/LICENSE",
+        "packaging/packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+        "packaging/packaging-26.4.dist-info/licenses/LICENSE.BSD"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/packaging/26.4/"
+    },
+    {
+      "name": "pandas",
+      "version": "2.3.3",
+      "role": "runtime",
+      "license": "BSD-3-Clause",
+      "license_expression": null,
+      "license_files": [
+        "pandas/pandas-2.3.3.dist-info/LICENSE"
+      ],
+      "requires_dist": [
+        "numpy>=1.22.4; python_version < \"3.11\"",
+        "numpy>=1.23.2; python_version == \"3.11\"",
+        "numpy>=1.26.0; python_version >= \"3.12\"",
+        "python-dateutil>=2.8.2",
+        "pytz>=2020.1",
+        "tzdata>=2022.7",
+        "hypothesis>=6.46.1; extra == \"test\"",
+        "pytest>=7.3.2; extra == \"test\"",
+        "pytest-xdist>=2.2.0; extra == \"test\"",
+        "pyarrow>=10.0.1; extra == \"pyarrow\"",
+        "bottleneck>=1.3.6; extra == \"performance\"",
+        "numba>=0.56.4; extra == \"performance\"",
+        "numexpr>=2.8.4; extra == \"performance\"",
+        "scipy>=1.10.0; extra == \"computation\"",
+        "xarray>=2022.12.0; extra == \"computation\"",
+        "fsspec>=2022.11.0; extra == \"fss\"",
+        "s3fs>=2022.11.0; extra == \"aws\"",
+        "gcsfs>=2022.11.0; extra == \"gcp\"",
+        "pandas-gbq>=0.19.0; extra == \"gcp\"",
+        "odfpy>=1.4.1; extra == \"excel\"",
+        "openpyxl>=3.1.0; extra == \"excel\"",
+        "python-calamine>=0.1.7; extra == \"excel\"",
+        "pyxlsb>=1.0.10; extra == \"excel\"",
+        "xlrd>=2.0.1; extra == \"excel\"",
+        "xlsxwriter>=3.0.5; extra == \"excel\"",
+        "pyarrow>=10.0.1; extra == \"parquet\"",
+        "pyarrow>=10.0.1; extra == \"feather\"",
+        "tables>=3.8.0; extra == \"hdf5\"",
+        "pyreadstat>=1.2.0; extra == \"spss\"",
+        "SQLAlchemy>=2.0.0; extra == \"postgresql\"",
+        "psycopg2>=2.9.6; extra == \"postgresql\"",
+        "adbc-driver-postgresql>=0.8.0; extra == \"postgresql\"",
+        "SQLAlchemy>=2.0.0; extra == \"mysql\"",
+        "pymysql>=1.0.2; extra == \"mysql\"",
+        "SQLAlchemy>=2.0.0; extra == \"sql-other\"",
+        "adbc-driver-postgresql>=0.8.0; extra == \"sql-other\"",
+        "adbc-driver-sqlite>=0.8.0; extra == \"sql-other\"",
+        "beautifulsoup4>=4.11.2; extra == \"html\"",
+        "html5lib>=1.1; extra == \"html\"",
+        "lxml>=4.9.2; extra == \"html\"",
+        "lxml>=4.9.2; extra == \"xml\"",
+        "matplotlib>=3.6.3; extra == \"plot\"",
+        "jinja2>=3.1.2; extra == \"output-formatting\"",
+        "tabulate>=0.9.0; extra == \"output-formatting\"",
+        "PyQt5>=5.15.9; extra == \"clipboard\"",
+        "qtpy>=2.3.0; extra == \"clipboard\"",
+        "zstandard>=0.19.0; extra == \"compression\"",
+        "dataframe-api-compat>=0.1.7; extra == \"consortium-standard\"",
+        "adbc-driver-postgresql>=0.8.0; extra == \"all\"",
+        "adbc-driver-sqlite>=0.8.0; extra == \"all\"",
+        "beautifulsoup4>=4.11.2; extra == \"all\"",
+        "bottleneck>=1.3.6; extra == \"all\"",
+        "dataframe-api-compat>=0.1.7; extra == \"all\"",
+        "fastparquet>=2022.12.0; extra == \"all\"",
+        "fsspec>=2022.11.0; extra == \"all\"",
+        "gcsfs>=2022.11.0; extra == \"all\"",
+        "html5lib>=1.1; extra == \"all\"",
+        "hypothesis>=6.46.1; extra == \"all\"",
+        "jinja2>=3.1.2; extra == \"all\"",
+        "lxml>=4.9.2; extra == \"all\"",
+        "matplotlib>=3.6.3; extra == \"all\"",
+        "numba>=0.56.4; extra == \"all\"",
+        "numexpr>=2.8.4; extra == \"all\"",
+        "odfpy>=1.4.1; extra == \"all\"",
+        "openpyxl>=3.1.0; extra == \"all\"",
+        "pandas-gbq>=0.19.0; extra == \"all\"",
+        "psycopg2>=2.9.6; extra == \"all\"",
+        "pyarrow>=10.0.1; extra == \"all\"",
+        "pymysql>=1.0.2; extra == \"all\"",
+        "PyQt5>=5.15.9; extra == \"all\"",
+        "pyreadstat>=1.2.0; extra == \"all\"",
+        "pytest>=7.3.2; extra == \"all\"",
+        "pytest-xdist>=2.2.0; extra == \"all\"",
+        "python-calamine>=0.1.7; extra == \"all\"",
+        "pyxlsb>=1.0.10; extra == \"all\"",
+        "qtpy>=2.3.0; extra == \"all\"",
+        "scipy>=1.10.0; extra == \"all\"",
+        "s3fs>=2022.11.0; extra == \"all\"",
+        "SQLAlchemy>=2.0.0; extra == \"all\"",
+        "tables>=3.8.0; extra == \"all\"",
+        "tabulate>=0.9.0; extra == \"all\"",
+        "xarray>=2022.12.0; extra == \"all\"",
+        "xlrd>=2.0.1; extra == \"all\"",
+        "xlsxwriter>=3.0.5; extra == \"all\"",
+        "zstandard>=0.19.0; extra == \"all\""
+      ],
+      "source": "https://pypi.org/project/pandas/2.3.3/"
+    },
+    {
+      "name": "pip",
+      "version": "22.2.1",
+      "role": "build/installer",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "pip/pip-22.2.1.dist-info/LICENSE.txt"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/pip/22.2.1/"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "role": "development/test",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "pluggy/pluggy-1.7.0.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/pluggy/1.7.0/"
+    },
+    {
+      "name": "pvlib",
+      "version": "0.15.2",
+      "role": "runtime",
+      "license": "BSD-3-Clause",
+      "license_expression": "BSD-3-Clause",
+      "license_files": [
+        "pvlib/pvlib-0.15.2.dist-info/licenses/AUTHORS.md",
+        "pvlib/pvlib-0.15.2.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "numpy>=1.21.2",
+        "pandas>=1.3.3",
+        "pytz",
+        "requests",
+        "scipy>=1.7.2",
+        "h5py",
+        "cython; extra == \"optional\"",
+        "ephem; extra == \"optional\"",
+        "nrel-pysam; extra == \"optional\"",
+        "numba>=0.17.0; extra == \"optional\"",
+        "solarfactors>=1.6.1; extra == \"optional\"",
+        "statsmodels; extra == \"optional\"",
+        "ipython; extra == \"doc\"",
+        "pickleshare; extra == \"doc\"",
+        "matplotlib; extra == \"doc\"",
+        "sphinx==7.3.7; extra == \"doc\"",
+        "pydata-sphinx-theme==0.15.4; extra == \"doc\"",
+        "sphinx-gallery; extra == \"doc\"",
+        "docutils==0.21; extra == \"doc\"",
+        "pillow; extra == \"doc\"",
+        "sphinx-toggleprompt==0.5.2; extra == \"doc\"",
+        "sphinx-favicon; extra == \"doc\"",
+        "solarfactors>=1.6.1; extra == \"doc\"",
+        "sphinx-hoverxref~=1.4.2; extra == \"doc\"",
+        "pytest; extra == \"test\"",
+        "pytest-cov; extra == \"test\"",
+        "pytest-mock; extra == \"test\"",
+        "requests-mock; extra == \"test\"",
+        "pytest-timeout; extra == \"test\"",
+        "pytest-rerunfailures; extra == \"test\"",
+        "pytest-remotedata; extra == \"test\"",
+        "packaging; extra == \"test\"",
+        "pvlib[doc,optional,test]; extra == \"all\""
+      ],
+      "source": "https://pypi.org/project/pvlib/0.15.2/"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "pydantic/pydantic-2.14.4.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "annotated-types>=0.6.0",
+        "pydantic-core==2.50.5",
+        "typing-extensions>=4.16.0",
+        "typing-inspection>=0.4.4",
+        "email-validator>=2.0.0; extra == 'email'",
+        "tzdata; (platform_system == 'Windows') and extra == 'timezone'"
+      ],
+      "source": "https://pypi.org/project/pydantic/2.14.4/"
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "pydantic-core/pydantic_core-2.50.5.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "typing-extensions>=4.16.0"
+      ],
+      "source": "https://pypi.org/project/pydantic-core/2.50.5/"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.1",
+      "role": "development/test",
+      "license": "BSD-2-Clause",
+      "license_expression": "BSD-2-Clause",
+      "license_files": [
+        "pygments/pygments-2.21.1.dist-info/licenses/AUTHORS",
+        "pygments/pygments-2.21.1.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "colorama>=0.4.6; extra == 'windows-terminal'"
+      ],
+      "source": "https://pypi.org/project/pygments/2.21.1/"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "role": "development/test",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "pytest/pytest-9.2.0.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "colorama>=0.4; sys_platform == \"win32\"",
+        "exceptiongroup>=1; python_version < \"3.11\"",
+        "iniconfig>=2",
+        "packaging>=24",
+        "pluggy<2,>=1.6",
+        "pygments>=2.15",
+        "tomli>=2; python_version < \"3.11\"",
+        "argcomplete; extra == \"dev\"",
+        "asynctest; python_version < \"3.11\" and extra == \"dev\"",
+        "attrs>=23.1; extra == \"dev\"",
+        "coverage>=7.5; extra == \"dev\"",
+        "hypothesis>=6.75; extra == \"dev\"",
+        "mock; extra == \"dev\"",
+        "numpy>=1.26; extra == \"dev\"",
+        "pexpect>=4.9; extra == \"dev\"",
+        "pytest-xdist>=3.5; extra == \"dev\"",
+        "pyyaml; extra == \"dev\"",
+        "requests; extra == \"dev\"",
+        "setuptools; extra == \"dev\"",
+        "xmlschema; extra == \"dev\""
+      ],
+      "source": "https://pypi.org/project/pytest/9.2.0/"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "3.0.0",
+      "role": "runtime",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "license_expression": null,
+      "license_files": [
+        "python-dateutil/python_dateutil-3.0.0.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "six>=1.6",
+        "tzdata"
+      ],
+      "source": "https://pypi.org/project/python-dateutil/3.0.0/"
+    },
+    {
+      "name": "pytz",
+      "version": "2026.6",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "pytz/pytz-2026.6.dist-info/LICENSE.txt"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/pytz/2026.6/"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "role": "runtime",
+      "license": "Apache-2.0",
+      "license_expression": null,
+      "license_files": [
+        "requests/requests-2.34.2.dist-info/licenses/LICENSE",
+        "requests/requests-2.34.2.dist-info/licenses/NOTICE"
+      ],
+      "requires_dist": [
+        "charset_normalizer<4,>=2",
+        "idna<4,>=2.5",
+        "urllib3<3,>=1.26",
+        "certifi>=2023.5.7",
+        "PySocks!=1.5.7,>=1.5.6; extra == \"socks\"",
+        "chardet<8,>=3.0.2; extra == \"use-chardet-on-py3\""
+      ],
+      "source": "https://pypi.org/project/requests/2.34.2/"
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.8",
+      "role": "development/test",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "ruff/ruff-0.17.8.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/ruff/0.17.8/"
+    },
+    {
+      "name": "scipy",
+      "version": "1.15.3",
+      "role": "runtime",
+      "license": "BSD-3-Clause (additional bundled notices apply)",
+      "license_expression": null,
+      "license_files": [
+        "scipy/scipy-1.15.3.dist-info/LICENSE.txt",
+        "scipy/scipy/_lib/_uarray/LICENSE",
+        "scipy/scipy/fft/_pocketfft/LICENSE.md",
+        "scipy/scipy/sparse/linalg/_eigen/arpack/COPYING",
+        "scipy/scipy/spatial/qhull_src/COPYING.txt"
+      ],
+      "requires_dist": [
+        "numpy<2.5,>=1.23.5",
+        "pytest; extra == \"test\"",
+        "pytest-cov; extra == \"test\"",
+        "pytest-timeout; extra == \"test\"",
+        "pytest-xdist; extra == \"test\"",
+        "asv; extra == \"test\"",
+        "mpmath; extra == \"test\"",
+        "gmpy2; extra == \"test\"",
+        "threadpoolctl; extra == \"test\"",
+        "scikit-umfpack; extra == \"test\"",
+        "pooch; extra == \"test\"",
+        "hypothesis>=6.30; extra == \"test\"",
+        "array-api-strict<2.1.1,>=2.0; extra == \"test\"",
+        "Cython; extra == \"test\"",
+        "meson; extra == \"test\"",
+        "ninja; sys_platform != \"emscripten\" and extra == \"test\"",
+        "sphinx<8.0.0,>=5.0.0; extra == \"doc\"",
+        "intersphinx_registry; extra == \"doc\"",
+        "pydata-sphinx-theme>=0.15.2; extra == \"doc\"",
+        "sphinx-copybutton; extra == \"doc\"",
+        "sphinx-design>=0.4.0; extra == \"doc\"",
+        "matplotlib>=3.5; extra == \"doc\"",
+        "numpydoc; extra == \"doc\"",
+        "jupytext; extra == \"doc\"",
+        "myst-nb; extra == \"doc\"",
+        "pooch; extra == \"doc\"",
+        "jupyterlite-sphinx>=0.19.1; extra == \"doc\"",
+        "jupyterlite-pyodide-kernel; extra == \"doc\"",
+        "mypy==1.10.0; extra == \"dev\"",
+        "typing_extensions; extra == \"dev\"",
+        "types-psutil; extra == \"dev\"",
+        "pycodestyle; extra == \"dev\"",
+        "ruff>=0.0.292; extra == \"dev\"",
+        "cython-lint>=0.12.2; extra == \"dev\"",
+        "rich-click; extra == \"dev\"",
+        "doit>=0.36.0; extra == \"dev\"",
+        "pydevtool; extra == \"dev\""
+      ],
+      "source": "https://pypi.org/project/scipy/1.15.3/"
+    },
+    {
+      "name": "setuptools",
+      "version": "63.2.0",
+      "role": "build/installer",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "setuptools/setuptools-63.2.0.dist-info/LICENSE"
+      ],
+      "requires_dist": [
+        "sphinx ; extra == 'docs'",
+        "jaraco.packaging (>=9) ; extra == 'docs'",
+        "rst.linker (>=1.9) ; extra == 'docs'",
+        "jaraco.tidelift (>=1.4) ; extra == 'docs'",
+        "pygments-github-lexers (==0.0.5) ; extra == 'docs'",
+        "sphinx-favicon ; extra == 'docs'",
+        "sphinx-inline-tabs ; extra == 'docs'",
+        "sphinx-reredirects ; extra == 'docs'",
+        "sphinxcontrib-towncrier ; extra == 'docs'",
+        "furo ; extra == 'docs'",
+        "pytest (>=6) ; extra == 'testing'",
+        "pytest-checkdocs (>=2.4) ; extra == 'testing'",
+        "pytest-flake8 ; extra == 'testing'",
+        "pytest-enabler (>=1.3) ; extra == 'testing'",
+        "pytest-perf ; extra == 'testing'",
+        "mock ; extra == 'testing'",
+        "flake8-2020 ; extra == 'testing'",
+        "virtualenv (>=13.0.0) ; extra == 'testing'",
+        "wheel ; extra == 'testing'",
+        "pip (>=19.1) ; extra == 'testing'",
+        "jaraco.envs (>=2.2) ; extra == 'testing'",
+        "pytest-xdist ; extra == 'testing'",
+        "jaraco.path (>=3.2.0) ; extra == 'testing'",
+        "build[virtualenv] ; extra == 'testing'",
+        "filelock (>=3.4.0) ; extra == 'testing'",
+        "pip-run (>=8.8) ; extra == 'testing'",
+        "ini2toml[lite] (>=0.9) ; extra == 'testing'",
+        "tomli-w (>=1.0.0) ; extra == 'testing'",
+        "pytest ; extra == 'testing-integration'",
+        "pytest-xdist ; extra == 'testing-integration'",
+        "pytest-enabler ; extra == 'testing-integration'",
+        "virtualenv (>=13.0.0) ; extra == 'testing-integration'",
+        "tomli ; extra == 'testing-integration'",
+        "wheel ; extra == 'testing-integration'",
+        "jaraco.path (>=3.2.0) ; extra == 'testing-integration'",
+        "jaraco.envs (>=2.2) ; extra == 'testing-integration'",
+        "build[virtualenv] ; extra == 'testing-integration'",
+        "filelock (>=3.4.0) ; extra == 'testing-integration'",
+        "pytest-black (>=0.3.7) ; (platform_python_implementation != \"PyPy\") and extra == 'testing'",
+        "pytest-cov ; (platform_python_implementation != \"PyPy\") and extra == 'testing'",
+        "pytest-mypy (>=0.9.1) ; (platform_python_implementation != \"PyPy\") and extra == 'testing'"
+      ],
+      "source": "https://pypi.org/project/setuptools/63.2.0/"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "six/six-1.17.0.dist-info/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/six/1.17.0/"
+    },
+    {
+      "name": "tomli",
+      "version": "2.5.0",
+      "role": "development/test",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "tomli/tomli-2.5.0.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/tomli/2.5.0/"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "role": "runtime",
+      "license": "PSF-2.0",
+      "license_expression": "PSF-2.0",
+      "license_files": [
+        "typing-extensions/typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/typing-extensions/4.16.0/"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "typing-inspection/typing_inspection-0.4.5.dist-info/licenses/LICENSE"
+      ],
+      "requires_dist": [
+        "typing-extensions>=4.15.0"
+      ],
+      "source": "https://pypi.org/project/typing-inspection/0.4.5/"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "role": "runtime",
+      "license": "Apache-2.0; IANA time-zone data: public domain",
+      "license_expression": null,
+      "license_files": [
+        "tzdata/tzdata-2026.6.dist-info/licenses/LICENSE",
+        "tzdata/tzdata-2026.6.dist-info/licenses/licenses/LICENSE_APACHE"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/tzdata/2026.6/"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.1",
+      "role": "runtime",
+      "license": "MIT",
+      "license_expression": "MIT",
+      "license_files": [
+        "urllib3/urllib3-2.8.1.dist-info/licenses/LICENSE.txt"
+      ],
+      "requires_dist": [
+        "brotli>=1.2.0; (platform_python_implementation == 'CPython') and extra == 'brotli'",
+        "brotlicffi>=1.2.1.0; (platform_python_implementation != 'CPython') and extra == 'brotli'",
+        "h2<5,>=4; extra == 'h2'",
+        "pysocks!=1.5.7,<2.0,>=1.5.6; extra == 'socks'",
+        "backports-zstd>=1.0.0; (python_version < '3.14') and extra == 'zstd'"
+      ],
+      "source": "https://pypi.org/project/urllib3/2.8.1/"
+    },
+    {
+      "name": "voluptuous",
+      "version": "0.16.0",
+      "role": "development/test",
+      "license": "BSD-3-Clause",
+      "license_expression": null,
+      "license_files": [
+        "voluptuous/voluptuous-0.16.0.dist-info/COPYING"
+      ],
+      "requires_dist": [],
+      "source": "https://pypi.org/project/voluptuous/0.16.0/"
+    }
+  ]
+}

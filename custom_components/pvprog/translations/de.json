@@ -1,0 +1,408 @@
+{
+  "title": "PVPROG",
+  "config": {
+    "step": {
+      "diagnostics": {
+        "title": "Strahlungsdiagnose",
+        "data": {
+          "diagnostics_enabled": "Strahlungs- und Sichtbarkeitsdiagnose archivieren"
+        },
+        "description": "Optional, standardmäßig aus. Archiviert Strahlungsanteile, Bewölkung und berechnete Sonnensichtbarkeit je Modulfläche. Archiv aktivieren und für Viertelstundenvergleiche die gemessene PV-Leistung auswählen. Benötigt zusätzlichen Speicher. Anschließend in der Übersicht speichern."
+      },
+      "calibration": {
+        "title": "Automatische Kalibrierung",
+        "data": {
+          "enabled": "Automatische Kalibrierung aktivieren",
+          "window_days": "Lernzeitraum (Tage)",
+          "min_days": "Mindestanzahl vollständiger Tage",
+          "restart_learning": "Lernen beim Speichern neu beginnen"
+        },
+        "description": "Anlagenweite Korrektur aus vollständigen archivierten Tagen. Standard: 7 Tage innerhalb von 30 Tagen, Faktor begrenzt auf 0,70–1,30. Bis genügend Daten vorliegen, gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. Anschließend in der Übersicht speichern."
+      },
+      "recording": {
+        "title": "Archiv und Ist-Sensoren",
+        "data": {
+          "archive_enabled": "Prognosen und Ist-Werte archivieren",
+          "retention_days": "Aufbewahrung (Tage)",
+          "power_sensor": "Gemessene PV-Leistung (optional)",
+          "energy_sensor": "Zähler für erzeugte PV-Energie (optional)",
+          "counter_gap_max_minutes": "Maximale Zählerlücke (Minuten zwischen gültigen Ständen)",
+          "min_counter_observed_coverage_percent": "Mindestabdeckung ohne Zählerüberbrückung (%, 0 = aus)"
+        },
+        "description": "Optionale Ist-Sensoren der Gesamtanlage, keine Netzeinspeisung. Bei aktiviertem Archiv werden Werte minütlich gespeichert. Zählerrücksetzungen und Ausfälle bleiben erhalten. Abgeschlossene Tage werden mit der letzten Prognose vor Tagesbeginn verglichen. Zum Entfernen die Auswahl leeren. Zählerlücken nur bei monotonen Werten ohne Rücksetzungshinweis. Die optionale Mindestabdeckung gilt ohne Überbrückungen; ungeklärte Energie bleibt ausgeschlossen."
+      },
+      "site": {
+        "title": "Anlagenstandort",
+        "data": {
+          "name": "Name",
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad",
+          "elevation_m": "Geländehöhe (m)",
+          "albedo": "Bodenreflexionsgrad"
+        },
+        "description": "Für Anlagen in Oberösterreich. Kalenderwerte verwenden Europe/Vienna. Voibos liefert die Geländehöhe, sofern verfügbar."
+      },
+      "menu": {
+        "title": "Anlage konfigurieren",
+        "data": {
+          "action": "Aktion"
+        },
+        "description": "{name}: {inverters} Wechselrichter, {arrays} Modulflächen. Anlage bearbeiten und anschließend Speichern wählen."
+      },
+      "inverters": {
+        "title": "Wechselrichter verwalten",
+        "data": {
+          "action": "Aktion",
+          "selected": "Eintrag auswählen"
+        }
+      },
+      "arrays": {
+        "title": "Modulflächen verwalten",
+        "data": {
+          "action": "Aktion",
+          "selected": "Eintrag auswählen"
+        }
+      },
+      "inverter": {
+        "title": "Wechselrichter",
+        "data": {
+          "name": "Name",
+          "ac_power_w": "AC-Nennleistung (W)",
+          "efficiency_percent": "Wechselrichterwirkungsgrad (%)",
+          "startup_dc_w": "DC-Einschaltgrenze (W)",
+          "ac_limit_w": "Optionale AC-Begrenzung (W)"
+        }
+      },
+      "array": {
+        "title": "Modulfläche",
+        "data": {
+          "name": "Name",
+          "inverter_id": "Wechselrichter",
+          "peak_power_kwp": "Installierte DC-Leistung (kWp)",
+          "tilt_deg": "Modulneigung (°)",
+          "azimuth_deg": "Azimut (° im Uhrzeigersinn ab Nord)",
+          "height_above_ground_m": "Modulhöhe über Gelände (m)",
+          "loss_percent": "Sonstige DC-Verluste (%)",
+          "temperature_coefficient_percent_per_k": "Temperaturkoeffizient (%/K)",
+          "temperature_u0": "Faiman U0",
+          "temperature_u1": "Faiman U1",
+          "own_location": "Eigene Modulkoordinaten verwenden",
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad"
+        },
+        "description": "Voibos verwendet die Modulhöhe über dem Gelände. Eigene Koordinaten werden nur bei aktivierter Option verwendet."
+      },
+      "settings": {
+        "title": "Prognoseeinstellungen",
+        "data": {
+          "forecast_days": "Prognosezeitraum (Tage zu je 24 Stunden)",
+          "refresh_minutes": "Wetter-Aktualisierung (Minuten)",
+          "cache_days": "Gültigkeit des Horizontcaches (Tage)",
+          "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
+          "profile": "Voibos-Horizontprofil"
+        },
+        "description": "GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+      }
+    },
+    "error": {
+      "invalid_calibration": "Lernzeitraum: 7–90 ganze Tage. Mindestanzahl: 3–30, höchstens so groß wie der Lernzeitraum.",
+      "invalid_recording": "Gemessene Leistung (W/kW/MW) und einen Erzeugungszähler (Wh/kWh/MWh, Zustandsklasse total oder total_increasing) auswählen. PVPROG-Prognosen sind keine Ist-Sensoren. Aufbewahrung: 1–365 ganze Tage. Zählerlücke: 5–180 ganze Minuten. Mindestabdeckung: 0–100 %.",
+      "invalid_site": "Bitte Name, Koordinaten, Höhe und Reflexionsgrad prüfen.",
+      "invalid_inverter": "Bitte Wechselrichtername und elektrische Parameter prüfen.",
+      "invalid_array": "Bitte Modulparameter und Wechselrichterzuordnung prüfen.",
+      "invalid_settings": "Bitte Prognosezeitraum (1–7 ganze Tage), Aktualisierung und Horizonteinstellungen prüfen.",
+      "choose_item": "Bitte einen Eintrag zum Bearbeiten oder Entfernen auswählen.",
+      "inverter_in_use": "Bitte zuerst zugehörige Modulflächen umhängen oder entfernen.",
+      "add_inverter_first": "Bitte zuerst einen Wechselrichter anlegen.",
+      "incomplete_plant": "Bitte mindestens einen Wechselrichter anlegen und jedem Wechselrichter mindestens eine Modulfläche zuordnen.",
+      "cannot_fetch_horizon": "Der Voibos-Horizont konnte nicht geladen werden. Verbindung, Position und Höhe prüfen. Zum erneuten Versuch nochmals Speichern wählen."
+    }
+  },
+  "options": {
+    "step": {
+      "diagnostics": {
+        "title": "Strahlungsdiagnose",
+        "data": {
+          "diagnostics_enabled": "Strahlungs- und Sichtbarkeitsdiagnose archivieren"
+        },
+        "description": "Optional, standardmäßig aus. Archiviert Strahlungsanteile, Bewölkung und berechnete Sonnensichtbarkeit je Modulfläche. Archiv aktivieren und für Viertelstundenvergleiche die gemessene PV-Leistung auswählen. Benötigt zusätzlichen Speicher. Anschließend in der Übersicht speichern."
+      },
+      "calibration": {
+        "title": "Automatische Kalibrierung",
+        "data": {
+          "enabled": "Automatische Kalibrierung aktivieren",
+          "window_days": "Lernzeitraum (Tage)",
+          "min_days": "Mindestanzahl vollständiger Tage",
+          "restart_learning": "Lernen beim Speichern neu beginnen"
+        },
+        "description": "Anlagenweite Korrektur aus vollständigen archivierten Tagen. Standard: 7 Tage innerhalb von 30 Tagen, Faktor begrenzt auf 0,70–1,30. Bis genügend Daten vorliegen, gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. Anschließend in der Übersicht speichern."
+      },
+      "recording": {
+        "title": "Archiv und Ist-Sensoren",
+        "data": {
+          "archive_enabled": "Prognosen und Ist-Werte archivieren",
+          "retention_days": "Aufbewahrung (Tage)",
+          "power_sensor": "Gemessene PV-Leistung (optional)",
+          "energy_sensor": "Zähler für erzeugte PV-Energie (optional)",
+          "counter_gap_max_minutes": "Maximale Zählerlücke (Minuten zwischen gültigen Ständen)",
+          "min_counter_observed_coverage_percent": "Mindestabdeckung ohne Zählerüberbrückung (%, 0 = aus)"
+        },
+        "description": "Optionale Ist-Sensoren der Gesamtanlage, keine Netzeinspeisung. Bei aktiviertem Archiv werden Werte minütlich gespeichert. Zählerrücksetzungen und Ausfälle bleiben erhalten. Abgeschlossene Tage werden mit der letzten Prognose vor Tagesbeginn verglichen. Zum Entfernen die Auswahl leeren. Zählerlücken nur bei monotonen Werten ohne Rücksetzungshinweis. Die optionale Mindestabdeckung gilt ohne Überbrückungen; ungeklärte Energie bleibt ausgeschlossen."
+      },
+      "site": {
+        "title": "Anlagenstandort",
+        "data": {
+          "name": "Name",
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad",
+          "elevation_m": "Geländehöhe (m)",
+          "albedo": "Bodenreflexionsgrad"
+        },
+        "description": "Für Anlagen in Oberösterreich. Kalenderwerte verwenden Europe/Vienna. Voibos liefert die Geländehöhe, sofern verfügbar."
+      },
+      "menu": {
+        "title": "Anlage konfigurieren",
+        "data": {
+          "action": "Aktion"
+        },
+        "description": "{name}: {inverters} Wechselrichter, {arrays} Modulflächen. Anlage bearbeiten und anschließend Speichern wählen."
+      },
+      "inverters": {
+        "title": "Wechselrichter verwalten",
+        "data": {
+          "action": "Aktion",
+          "selected": "Eintrag auswählen"
+        }
+      },
+      "arrays": {
+        "title": "Modulflächen verwalten",
+        "data": {
+          "action": "Aktion",
+          "selected": "Eintrag auswählen"
+        }
+      },
+      "inverter": {
+        "title": "Wechselrichter",
+        "data": {
+          "name": "Name",
+          "ac_power_w": "AC-Nennleistung (W)",
+          "efficiency_percent": "Wechselrichterwirkungsgrad (%)",
+          "startup_dc_w": "DC-Einschaltgrenze (W)",
+          "ac_limit_w": "Optionale AC-Begrenzung (W)"
+        }
+      },
+      "array": {
+        "title": "Modulfläche",
+        "data": {
+          "name": "Name",
+          "inverter_id": "Wechselrichter",
+          "peak_power_kwp": "Installierte DC-Leistung (kWp)",
+          "tilt_deg": "Modulneigung (°)",
+          "azimuth_deg": "Azimut (° im Uhrzeigersinn ab Nord)",
+          "height_above_ground_m": "Modulhöhe über Gelände (m)",
+          "loss_percent": "Sonstige DC-Verluste (%)",
+          "temperature_coefficient_percent_per_k": "Temperaturkoeffizient (%/K)",
+          "temperature_u0": "Faiman U0",
+          "temperature_u1": "Faiman U1",
+          "own_location": "Eigene Modulkoordinaten verwenden",
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad"
+        },
+        "description": "Voibos verwendet die Modulhöhe über dem Gelände. Eigene Koordinaten werden nur bei aktivierter Option verwendet."
+      },
+      "settings": {
+        "title": "Prognoseeinstellungen",
+        "data": {
+          "forecast_days": "Prognosezeitraum (Tage zu je 24 Stunden)",
+          "refresh_minutes": "Wetter-Aktualisierung (Minuten)",
+          "cache_days": "Gültigkeit des Horizontcaches (Tage)",
+          "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
+          "profile": "Voibos-Horizontprofil"
+        },
+        "description": "GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+      }
+    },
+    "error": {
+      "invalid_calibration": "Lernzeitraum: 7–90 ganze Tage. Mindestanzahl: 3–30, höchstens so groß wie der Lernzeitraum.",
+      "invalid_recording": "Gemessene Leistung (W/kW/MW) und einen Erzeugungszähler (Wh/kWh/MWh, Zustandsklasse total oder total_increasing) auswählen. PVPROG-Prognosen sind keine Ist-Sensoren. Aufbewahrung: 1–365 ganze Tage. Zählerlücke: 5–180 ganze Minuten. Mindestabdeckung: 0–100 %.",
+      "invalid_site": "Bitte Name, Koordinaten, Höhe und Reflexionsgrad prüfen.",
+      "invalid_inverter": "Bitte Wechselrichtername und elektrische Parameter prüfen.",
+      "invalid_array": "Bitte Modulparameter und Wechselrichterzuordnung prüfen.",
+      "invalid_settings": "Bitte Prognosezeitraum (1–7 ganze Tage), Aktualisierung und Horizonteinstellungen prüfen.",
+      "choose_item": "Bitte einen Eintrag zum Bearbeiten oder Entfernen auswählen.",
+      "inverter_in_use": "Bitte zuerst zugehörige Modulflächen umhängen oder entfernen.",
+      "add_inverter_first": "Bitte zuerst einen Wechselrichter anlegen.",
+      "incomplete_plant": "Bitte mindestens einen Wechselrichter anlegen und jedem Wechselrichter mindestens eine Modulfläche zuordnen.",
+      "cannot_fetch_horizon": "Der Voibos-Horizont konnte nicht geladen werden. Verbindung, Position und Höhe prüfen. Zum erneuten Versuch nochmals Speichern wählen."
+    }
+  },
+  "selector": {
+    "menu_action": {
+      "options": {
+        "site": "Standort",
+        "inverters": "Wechselrichter",
+        "arrays": "Modulflächen",
+        "settings": "Prognoseeinstellungen",
+        "recording": "Archiv und Ist-Sensoren",
+        "calibration": "Automatische Kalibrierung",
+        "diagnostics": "Strahlungsdiagnose",
+        "finish": "Speichern"
+      }
+    },
+    "manage_action": {
+      "options": {
+        "add": "Hinzufügen",
+        "edit": "Bearbeiten",
+        "remove": "Entfernen",
+        "back": "Zur Übersicht"
+      }
+    },
+    "horizon_profile": {
+      "options": {
+        "combined": "Gelände und Oberfläche",
+        "terrain": "Nur Gelände",
+        "surface": "Nur Oberfläche"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "diagnostic_status": {
+        "name": "Status Strahlungsdiagnose",
+        "state": {
+          "disabled": "Deaktiviert",
+          "archive_disabled": "Archiv deaktiviert",
+          "no_power_sensor": "Keine Ist-Leistung ausgewählt",
+          "waiting": "Warte auf vergleichbare Viertelstunden",
+          "partial": "Teilweise vergleichbar",
+          "ready": "Vergleichbar",
+          "archive_error": "Archivfehler"
+        }
+      },
+      "diagnostic_visible_error_w": {
+        "name": "Diagnose Abweichung Sonne sichtbar"
+      },
+      "diagnostic_hidden_error_w": {
+        "name": "Diagnose Abweichung Sonne verdeckt"
+      },
+      "diagnostic_transition_error_w": {
+        "name": "Diagnose Abweichung Sonnenübergang"
+      },
+      "diagnostic_mixed_error_w": {
+        "name": "Diagnose Abweichung Flächen unterschiedlich"
+      },
+      "calibration_factor": {
+        "name": "Kalibrierungsfaktor"
+      },
+      "calibration_training_days": {
+        "name": "Kalibrierung Lerntage"
+      },
+      "calibration_status": {
+        "name": "Kalibrierungsstatus",
+        "state": {
+          "active": "Aktiv",
+          "learning": "Lernphase",
+          "disabled": "Deaktiviert",
+          "archive_disabled": "Archiv deaktiviert",
+          "archive_error": "Archivfehler"
+        }
+      },
+      "comparison_forecast_yesterday_kwh": {
+        "name": "Prognose gestern zum Tagesbeginn"
+      },
+      "comparison_actual_yesterday_kwh": {
+        "name": "Ist-Ertrag gestern"
+      },
+      "comparison_error_yesterday_kwh": {
+        "name": "Ertragsabweichung gestern"
+      },
+      "comparison_error_yesterday_percent": {
+        "name": "Ertragsabweichung gestern in Prozent"
+      },
+      "comparison_coverage_yesterday_percent": {
+        "name": "Messabdeckung gestern"
+      },
+      "comparison_status": {
+        "name": "Status Tagesvergleich",
+        "state": {
+          "ok": "Vollständig",
+          "no_forecast": "Keine Prognose vor Tagesbeginn",
+          "no_actuals": "Keine Ist-Werte",
+          "incomplete_actuals": "Ist-Werte unvollständig",
+          "insufficient_counter_coverage": "Zählerabdeckung unter Mindestwert",
+          "ambiguous_actuals": "Ist-Quellen nicht eindeutig",
+          "invalid_forecast": "Archivierte Prognose ungültig",
+          "archive_disabled": "Archiv deaktiviert",
+          "archive_error": "Archivfehler",
+          "pending": "Warte auf Tagesabschluss"
+        }
+      },
+      "comparison_history": {
+        "name": "Tagesvergleich Verlauf"
+      },
+      "energy_forecast_kwh": {
+        "name": "Ertrag im Prognosezeitraum"
+      },
+      "energy_day_2_kwh": {
+        "name": "Ertrag in 2 Tagen"
+      },
+      "energy_day_3_kwh": {
+        "name": "Ertrag in 3 Tagen"
+      },
+      "energy_day_4_kwh": {
+        "name": "Ertrag in 4 Tagen"
+      },
+      "energy_day_5_kwh": {
+        "name": "Ertrag in 5 Tagen"
+      },
+      "energy_day_6_kwh": {
+        "name": "Ertrag in 6 Tagen"
+      },
+      "energy_today_kwh": {
+        "name": "Ertrag heute"
+      },
+      "forecast_power_w": {
+        "name": "Prognoseleistung"
+      },
+      "energy_next_hour_kwh": {
+        "name": "Energie nächste Stunde"
+      },
+      "energy_remaining_today_kwh": {
+        "name": "Restproduktion heute"
+      },
+      "energy_tomorrow_kwh": {
+        "name": "Ertrag morgen"
+      },
+      "energy_next_24h_kwh": {
+        "name": "Energie nächste 24 Stunden"
+      },
+      "energy_next_48h_kwh": {
+        "name": "Energie nächste 48 Stunden"
+      },
+      "peak_power_w": {
+        "name": "Prognostizierte Leistungsspitze"
+      },
+      "peak_interval_start": {
+        "name": "Zeitpunkt der Leistungsspitze"
+      },
+      "forecast_series": {
+        "name": "Prognoseverlauf"
+      },
+      "generated_at": {
+        "name": "Prognose berechnet am"
+      },
+      "status": {
+        "name": "Prognosestatus",
+        "state": {
+          "ok": "Bereit",
+          "degraded": "Eingeschränkt"
+        }
+      }
+    },
+    "button": {
+      "refresh_horizon": {
+        "name": "Voibos-Horizont aktualisieren"
+      }
+    }
+  }
+}

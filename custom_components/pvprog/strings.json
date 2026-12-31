@@ -1,0 +1,408 @@
+{
+  "title": "PVPROG",
+  "config": {
+    "step": {
+      "diagnostics": {
+        "title": "Radiation diagnostics",
+        "data": {
+          "diagnostics_enabled": "Archive radiation and visibility diagnostics"
+        },
+        "description": "Optional, off by default. Archives irradiance components, cloud cover and calculated sun visibility per module area. Requires an enabled archive; select measured PV power for quarter-hour comparisons. Uses additional storage. Save in the overview."
+      },
+      "calibration": {
+        "title": "Automatic calibration",
+        "data": {
+          "enabled": "Enable automatic calibration",
+          "window_days": "Training window (days)",
+          "min_days": "Minimum complete days",
+          "restart_learning": "Restart learning on save"
+        },
+        "description": "Learn a plant-wide correction from complete archived days. Default: 7 days within 30 days, bounded to 0.70–1.30. Until enough data exists the factor is 1. Restarting excludes earlier days without deleting the archive. Save in the overview."
+      },
+      "recording": {
+        "title": "Archive and actual sensors",
+        "data": {
+          "archive_enabled": "Archive forecasts and actual readings",
+          "retention_days": "Retention (days)",
+          "power_sensor": "Measured PV power (optional)",
+          "energy_sensor": "PV generation counter (optional)",
+          "counter_gap_max_minutes": "Maximum counter gap (minutes between valid readings)",
+          "min_counter_observed_coverage_percent": "Minimum counter coverage without bridging (%, 0 = off)"
+        },
+        "description": "Optional sensors for the whole plant, not grid export. Readings are saved every minute while archiving is enabled. Counter resets and unavailable states are preserved. Closed days are compared with the last forecast before day start. Clear a field to stop recording it. Counter gaps require monotonic values without reset indications. The optional coverage minimum applies before bridging; all energy must still be accounted for."
+      },
+      "site": {
+        "title": "Plant location",
+        "data": {
+          "name": "Name",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "elevation_m": "Ground elevation (m)",
+          "albedo": "Ground albedo"
+        },
+        "description": "For installations in Upper Austria. Calendar outputs use Europe/Vienna. Voibos supplies the ground elevation when available."
+      },
+      "menu": {
+        "title": "Plant configuration",
+        "data": {
+          "action": "Action"
+        },
+        "description": "{name}: {inverters} inverter(s), {arrays} module area(s). Configure the plant, then choose Save."
+      },
+      "inverters": {
+        "title": "Manage inverters",
+        "data": {
+          "action": "Action",
+          "selected": "Select item"
+        }
+      },
+      "arrays": {
+        "title": "Manage module areas",
+        "data": {
+          "action": "Action",
+          "selected": "Select item"
+        }
+      },
+      "inverter": {
+        "title": "Inverter",
+        "data": {
+          "name": "Name",
+          "ac_power_w": "Rated AC power (W)",
+          "efficiency_percent": "Inverter efficiency (%)",
+          "startup_dc_w": "DC startup threshold (W)",
+          "ac_limit_w": "Optional AC limit (W)"
+        }
+      },
+      "array": {
+        "title": "Module area",
+        "data": {
+          "name": "Name",
+          "inverter_id": "Inverter",
+          "peak_power_kwp": "Installed DC power (kWp)",
+          "tilt_deg": "Module tilt (°)",
+          "azimuth_deg": "Azimuth (° clockwise from north)",
+          "height_above_ground_m": "Module height above ground (m)",
+          "loss_percent": "Other DC losses (%)",
+          "temperature_coefficient_percent_per_k": "Temperature coefficient (%/K)",
+          "temperature_u0": "Faiman U0",
+          "temperature_u1": "Faiman U1",
+          "own_location": "Use separate module coordinates",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "description": "Voibos uses the module height above the ground. Separate coordinates are used only when enabled."
+      },
+      "settings": {
+        "title": "Forecast settings",
+        "data": {
+          "forecast_days": "Forecast horizon (days, 24 hours each)",
+          "refresh_minutes": "Weather update interval (minutes)",
+          "cache_days": "Horizon cache lifetime (days)",
+          "retry_hours": "Retry interval after a horizon error (hours)",
+          "profile": "Voibos horizon profile"
+        },
+        "description": "GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+      }
+    },
+    "error": {
+      "invalid_calibration": "Select 7–90 whole window days and 3–30 minimum days, not more than the window.",
+      "invalid_recording": "Choose measured power (W/kW/MW) and accumulated generation (Wh/kWh/MWh, state class total or total_increasing). PVPROG forecasts cannot be used. Retention: 1–365 whole days. Counter gap: 5–180 whole minutes. Coverage: 0–100%.",
+      "invalid_site": "Check the name, coordinates, elevation and albedo.",
+      "invalid_inverter": "Check the inverter name and electrical parameters.",
+      "invalid_array": "Check the module parameters and inverter assignment.",
+      "invalid_settings": "Check the forecast range (1–7 whole days), update interval and horizon settings.",
+      "choose_item": "Choose an item to edit or remove.",
+      "inverter_in_use": "Reassign or remove this inverter's module areas first.",
+      "add_inverter_first": "Add an inverter before creating a module area.",
+      "incomplete_plant": "Add at least one inverter and assign at least one module area to every inverter.",
+      "cannot_fetch_horizon": "The Voibos horizon could not be loaded. Check connectivity, position and height. Choose Save again to retry."
+    }
+  },
+  "options": {
+    "step": {
+      "diagnostics": {
+        "title": "Radiation diagnostics",
+        "data": {
+          "diagnostics_enabled": "Archive radiation and visibility diagnostics"
+        },
+        "description": "Optional, off by default. Archives irradiance components, cloud cover and calculated sun visibility per module area. Requires an enabled archive; select measured PV power for quarter-hour comparisons. Uses additional storage. Save in the overview."
+      },
+      "calibration": {
+        "title": "Automatic calibration",
+        "data": {
+          "enabled": "Enable automatic calibration",
+          "window_days": "Training window (days)",
+          "min_days": "Minimum complete days",
+          "restart_learning": "Restart learning on save"
+        },
+        "description": "Learn a plant-wide correction from complete archived days. Default: 7 days within 30 days, bounded to 0.70–1.30. Until enough data exists the factor is 1. Restarting excludes earlier days without deleting the archive. Save in the overview."
+      },
+      "recording": {
+        "title": "Archive and actual sensors",
+        "data": {
+          "archive_enabled": "Archive forecasts and actual readings",
+          "retention_days": "Retention (days)",
+          "power_sensor": "Measured PV power (optional)",
+          "energy_sensor": "PV generation counter (optional)",
+          "counter_gap_max_minutes": "Maximum counter gap (minutes between valid readings)",
+          "min_counter_observed_coverage_percent": "Minimum counter coverage without bridging (%, 0 = off)"
+        },
+        "description": "Optional sensors for the whole plant, not grid export. Readings are saved every minute while archiving is enabled. Counter resets and unavailable states are preserved. Closed days are compared with the last forecast before day start. Clear a field to stop recording it. Counter gaps require monotonic values without reset indications. The optional coverage minimum applies before bridging; all energy must still be accounted for."
+      },
+      "site": {
+        "title": "Plant location",
+        "data": {
+          "name": "Name",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "elevation_m": "Ground elevation (m)",
+          "albedo": "Ground albedo"
+        },
+        "description": "For installations in Upper Austria. Calendar outputs use Europe/Vienna. Voibos supplies the ground elevation when available."
+      },
+      "menu": {
+        "title": "Plant configuration",
+        "data": {
+          "action": "Action"
+        },
+        "description": "{name}: {inverters} inverter(s), {arrays} module area(s). Configure the plant, then choose Save."
+      },
+      "inverters": {
+        "title": "Manage inverters",
+        "data": {
+          "action": "Action",
+          "selected": "Select item"
+        }
+      },
+      "arrays": {
+        "title": "Manage module areas",
+        "data": {
+          "action": "Action",
+          "selected": "Select item"
+        }
+      },
+      "inverter": {
+        "title": "Inverter",
+        "data": {
+          "name": "Name",
+          "ac_power_w": "Rated AC power (W)",
+          "efficiency_percent": "Inverter efficiency (%)",
+          "startup_dc_w": "DC startup threshold (W)",
+          "ac_limit_w": "Optional AC limit (W)"
+        }
+      },
+      "array": {
+        "title": "Module area",
+        "data": {
+          "name": "Name",
+          "inverter_id": "Inverter",
+          "peak_power_kwp": "Installed DC power (kWp)",
+          "tilt_deg": "Module tilt (°)",
+          "azimuth_deg": "Azimuth (° clockwise from north)",
+          "height_above_ground_m": "Module height above ground (m)",
+          "loss_percent": "Other DC losses (%)",
+          "temperature_coefficient_percent_per_k": "Temperature coefficient (%/K)",
+          "temperature_u0": "Faiman U0",
+          "temperature_u1": "Faiman U1",
+          "own_location": "Use separate module coordinates",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "description": "Voibos uses the module height above the ground. Separate coordinates are used only when enabled."
+      },
+      "settings": {
+        "title": "Forecast settings",
+        "data": {
+          "forecast_days": "Forecast horizon (days, 24 hours each)",
+          "refresh_minutes": "Weather update interval (minutes)",
+          "cache_days": "Horizon cache lifetime (days)",
+          "retry_hours": "Retry interval after a horizon error (hours)",
+          "profile": "Voibos horizon profile"
+        },
+        "description": "GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+      }
+    },
+    "error": {
+      "invalid_calibration": "Select 7–90 whole window days and 3–30 minimum days, not more than the window.",
+      "invalid_recording": "Choose measured power (W/kW/MW) and accumulated generation (Wh/kWh/MWh, state class total or total_increasing). PVPROG forecasts cannot be used. Retention: 1–365 whole days. Counter gap: 5–180 whole minutes. Coverage: 0–100%.",
+      "invalid_site": "Check the name, coordinates, elevation and albedo.",
+      "invalid_inverter": "Check the inverter name and electrical parameters.",
+      "invalid_array": "Check the module parameters and inverter assignment.",
+      "invalid_settings": "Check the forecast range (1–7 whole days), update interval and horizon settings.",
+      "choose_item": "Choose an item to edit or remove.",
+      "inverter_in_use": "Reassign or remove this inverter's module areas first.",
+      "add_inverter_first": "Add an inverter before creating a module area.",
+      "incomplete_plant": "Add at least one inverter and assign at least one module area to every inverter.",
+      "cannot_fetch_horizon": "The Voibos horizon could not be loaded. Check connectivity, position and height. Choose Save again to retry."
+    }
+  },
+  "selector": {
+    "menu_action": {
+      "options": {
+        "site": "Location",
+        "inverters": "Inverters",
+        "arrays": "Module areas",
+        "settings": "Forecast settings",
+        "recording": "Archive and actual sensors",
+        "calibration": "Automatic calibration",
+        "diagnostics": "Radiation diagnostics",
+        "finish": "Save"
+      }
+    },
+    "manage_action": {
+      "options": {
+        "add": "Add",
+        "edit": "Edit",
+        "remove": "Remove",
+        "back": "Back to overview"
+      }
+    },
+    "horizon_profile": {
+      "options": {
+        "combined": "Terrain and surface",
+        "terrain": "Terrain only",
+        "surface": "Surface only"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "diagnostic_status": {
+        "name": "Radiation diagnostic status",
+        "state": {
+          "disabled": "Disabled",
+          "archive_disabled": "Archive disabled",
+          "no_power_sensor": "No measured power selected",
+          "waiting": "Waiting for comparable quarters",
+          "partial": "Partially comparable",
+          "ready": "Comparable",
+          "archive_error": "Archive error"
+        }
+      },
+      "diagnostic_visible_error_w": {
+        "name": "Diagnostic error visible sun"
+      },
+      "diagnostic_hidden_error_w": {
+        "name": "Diagnostic error hidden sun"
+      },
+      "diagnostic_transition_error_w": {
+        "name": "Diagnostic error sun transition"
+      },
+      "diagnostic_mixed_error_w": {
+        "name": "Diagnostic error mixed visibility"
+      },
+      "calibration_factor": {
+        "name": "Calibration factor"
+      },
+      "calibration_training_days": {
+        "name": "Calibration training days"
+      },
+      "calibration_status": {
+        "name": "Calibration status",
+        "state": {
+          "active": "Active",
+          "learning": "Learning",
+          "disabled": "Disabled",
+          "archive_disabled": "Archive disabled",
+          "archive_error": "Archive error"
+        }
+      },
+      "comparison_forecast_yesterday_kwh": {
+        "name": "Forecast yesterday at day start"
+      },
+      "comparison_actual_yesterday_kwh": {
+        "name": "Actual yield yesterday"
+      },
+      "comparison_error_yesterday_kwh": {
+        "name": "Yield deviation yesterday"
+      },
+      "comparison_error_yesterday_percent": {
+        "name": "Yield deviation yesterday in percent"
+      },
+      "comparison_coverage_yesterday_percent": {
+        "name": "Observation coverage yesterday"
+      },
+      "comparison_status": {
+        "name": "Daily comparison status",
+        "state": {
+          "ok": "Complete",
+          "no_forecast": "No forecast before day start",
+          "no_actuals": "No observations",
+          "incomplete_actuals": "Incomplete observations",
+          "insufficient_counter_coverage": "Counter coverage below minimum",
+          "ambiguous_actuals": "Ambiguous observation sources",
+          "invalid_forecast": "Invalid archived forecast",
+          "archive_disabled": "Archive disabled",
+          "archive_error": "Archive error",
+          "pending": "Waiting for day boundary readings"
+        }
+      },
+      "comparison_history": {
+        "name": "Daily comparison history"
+      },
+      "energy_forecast_kwh": {
+        "name": "Energy over forecast horizon"
+      },
+      "energy_day_2_kwh": {
+        "name": "Estimated yield in 2 days"
+      },
+      "energy_day_3_kwh": {
+        "name": "Estimated yield in 3 days"
+      },
+      "energy_day_4_kwh": {
+        "name": "Estimated yield in 4 days"
+      },
+      "energy_day_5_kwh": {
+        "name": "Estimated yield in 5 days"
+      },
+      "energy_day_6_kwh": {
+        "name": "Estimated yield in 6 days"
+      },
+      "energy_today_kwh": {
+        "name": "Estimated yield today"
+      },
+      "forecast_power_w": {
+        "name": "Forecast power"
+      },
+      "energy_next_hour_kwh": {
+        "name": "Energy next hour"
+      },
+      "energy_remaining_today_kwh": {
+        "name": "Remaining energy today"
+      },
+      "energy_tomorrow_kwh": {
+        "name": "Energy tomorrow"
+      },
+      "energy_next_24h_kwh": {
+        "name": "Energy next 24 hours"
+      },
+      "energy_next_48h_kwh": {
+        "name": "Energy next 48 hours"
+      },
+      "peak_power_w": {
+        "name": "Forecast peak power"
+      },
+      "peak_interval_start": {
+        "name": "Forecast peak time"
+      },
+      "forecast_series": {
+        "name": "Forecast series"
+      },
+      "generated_at": {
+        "name": "Forecast calculated at"
+      },
+      "status": {
+        "name": "Forecast status",
+        "state": {
+          "ok": "Ready",
+          "degraded": "Degraded"
+        }
+      }
+    },
+    "button": {
+      "refresh_horizon": {
+        "name": "Refresh Voibos horizon"
+      }
+    }
+  }
+}

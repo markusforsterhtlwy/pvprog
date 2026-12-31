@@ -1,0 +1,8 @@
+{
+  "name": "PVPROG – PV Forecast OÖ",
+  "homeassistant": "2026.12.4",
+  "country": "AT",
+  "zip_release": true,
+  "filename": "pvprog.zip",
+  "hide_default_branch": true
+}
