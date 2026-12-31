@@ -56,10 +56,11 @@ async def test_real_flow_manager_creates_entry(hass, monkeypatch):
             "startup_dc_w": 20.0,
         },
     )
-    flow = hass.config_entries.flow.async_get(result["flow_id"])
-    inverter_id = flow.draft["plant"]["inverters"][0]["id"]
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"action": "arrays"})
     assert result["step_id"] == "array"
+    fields = probatio.to_field_list(result["data_schema"], custom_serializer=custom_serializer)
+    inverter_field = next(field for field in fields if field["name"] == "inverter_id")
+    inverter_id = inverter_field["selector"]["select"]["options"][0]["value"]
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {
