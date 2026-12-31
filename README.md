@@ -1,4 +1,4 @@
-# PVPROG – PV Forecast OÖ
+# PVPROG – PV Forecast Austria
 
 Native Home-Assistant-Integration: [Releases](https://github.com/markusforsterhtlwy/pvprog/releases) · [Installation](docs/home-assistant.md) · [Pakete und Lizenzen](THIRD_PARTY_NOTICES.md) · [MIT-Lizenz](LICENSE)
 
