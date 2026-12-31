@@ -38,4 +38,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/pvprog.zip dist/pvprog-home-assistant.zip dist/SHA256SUMS dist/dependencies-*.json dist/LICENSE dist/THIRD_PARTY_NOTICES.md --verify-tag --title "PVPROG $GITHUB_REF_NAME" --notes-file dist/release-notes.md
+          gh release create "$GITHUB_REF_NAME" dist/pvprog.zip dist/pvprog-home-assistant.zip dist/SHA256SUMS dist/dependencies-*.json dist/LICENSE dist/THIRD_PARTY_NOTICES.md --verify-tag --title "PVPROG – Solar forecast Austria $GITHUB_REF_NAME" --notes-file dist/release-notes.md
