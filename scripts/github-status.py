@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 
 import requests
 
@@ -23,9 +24,8 @@ def get(path, *, raw=False):
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     if fields.get("password"):
         headers["Authorization"] = "Bearer " + fields["password"]
-    response = requests.get(
-        f"https://api.github.com/repos/{REPO}/{path}", headers=headers, timeout=(10, 30)
-    )
+    endpoint = f"https://api.github.com/repos/{REPO}" + ("/" + path if path else "")
+    response = requests.get(endpoint, headers=headers, timeout=(10, 30))
     # Never print credentials, response headers, signed redirect URLs or raw error bodies.
     if response.status_code != 200:
         raise RuntimeError(f"GitHub API returned HTTP {response.status_code}")
@@ -33,12 +33,24 @@ def get(path, *, raw=False):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag")
     parser.add_argument("--run-id", type=int)
     parser.add_argument("--job-id", type=int, help="Read the last part of a completed job log")
+    parser.add_argument("--repository", action="store_true", help="Read repository visibility")
     args = parser.parse_args()
-    if args.job_id:
+    if args.repository:
+        data = get("")
+        print(
+            json.dumps(
+                {
+                    key: data.get(key)
+                    for key in ("full_name", "private", "visibility", "default_branch", "html_url")
+                }
+            )
+        )
+    elif args.job_id:
         log = get(f"actions/jobs/{args.job_id}/logs", raw=True).decode(
             "utf-8-sig", errors="replace"
         )
