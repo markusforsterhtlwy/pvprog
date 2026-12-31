@@ -7,7 +7,7 @@ Drittanbieterpakete und Daten behalten ihre jeweiligen Lizenzen.
 
 Lokaler Nachweis: Python 3.10.6 auf Windows. Die Versionen stammen aus installierten Distributionsmetadaten. Sie sind kein versionsübergreifender Lock für Home Assistant.
 
-Das HA-Manifest installiert pandas 2.3.3, pvlib 0.15.2 und pydantic 2.14.4. Weitere Laufzeitabhängigkeiten löst Home Assistant auf. Der Standalone-Rechenkern deklariert zusätzlich NumPy, requests und tzdata ausdrücklich in pyproject.toml.
+Das HA-Manifest installiert pandas 2.3.3 und pvlib 0.15.2. Pydantic wird von Home Assistant bereitgestellt (im Zielsystem 2026.12.4: 2.14.4). Weitere Laufzeitabhängigkeiten löst Home Assistant auf. Der Standalone-Rechenkern deklariert zusätzlich NumPy, requests und tzdata ausdrücklich in pyproject.toml.
 
 | Paket | Version im lokalen Nachweis | Verwendung | Lizenz laut Metadaten/Nachweisen |
 |---|---|---|---|

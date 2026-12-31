@@ -10,7 +10,7 @@ import requests
 REPO = "markusforsterhtlwy/pvprog"
 
 
-def get(path):
+def get(path, *, raw=False):
     result = subprocess.run(
         ["git", "-c", "credential.interactive=false", "credential", "fill"],
         input=f"protocol=https\nhost=github.com\npath={REPO}.git\n\n",
@@ -29,15 +29,21 @@ def get(path):
     # Never print credentials, response headers, signed redirect URLs or raw error bodies.
     if response.status_code != 200:
         raise RuntimeError(f"GitHub API returned HTTP {response.status_code}")
-    return response.json()
+    return response.content if raw else response.json()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag")
     parser.add_argument("--run-id", type=int)
+    parser.add_argument("--job-id", type=int, help="Read the last part of a completed job log")
     args = parser.parse_args()
-    if args.tag:
+    if args.job_id:
+        log = get(f"actions/jobs/{args.job_id}/logs", raw=True).decode(
+            "utf-8-sig", errors="replace"
+        )
+        print("\n".join(log.splitlines()[-160:]))
+    elif args.tag:
         data = get("releases/tags/" + args.tag)
         print(
             json.dumps(

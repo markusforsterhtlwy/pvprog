@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m pip install -e ".[dev]" pytest-homeassistant-custom-component==0.13.375
-      - run: python -m pip install pandas==2.3.3 pvlib==0.15.2 pydantic==2.14.4
+      - run: python -m pip install pandas==2.3.3 pvlib==0.15.2
       - run: python -m pytest -c pytest-ha.ini tests/ha_runtime -q
       - run: python scripts/collect-licenses.py --output dist/dependencies-ha2026-10-python314.json
       - uses: actions/upload-artifact@v4

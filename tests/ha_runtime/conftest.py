@@ -9,3 +9,14 @@ import pytest
 def native_runtime():
     if importlib.util.find_spec("homeassistant") is None:
         pytest.skip("Real Home Assistant tests require the Linux/Python 3.14 test environment")
+
+
+@pytest.fixture(autouse=True)
+def mock_bluetooth_adapters():
+    """PVPROG has no Bluetooth path; avoid the adapter's unrelated global hardware mock.
+
+    pytest-homeassistant-custom-component 0.13.375 patches a habluetooth function
+    removed from newer habluetooth releases. No Bluetooth integration is set up
+    in these tests; the HA flow manager, registries and entity platforms stay real.
+    """
+    yield

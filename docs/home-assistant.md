@@ -326,10 +326,10 @@ Eine separate Testsuite verwendet den tatsächlichen Home-Assistant-Flowmanager 
 
 ```bash
 python -m pip install -e ".[dev]" pytest-homeassistant-custom-component==0.13.375
-python -m pip install pandas==2.3.3 pvlib==0.15.2 pydantic==2.14.4
+python -m pip install pandas==2.3.3 pvlib==0.15.2
 python -m pytest -c pytest-ha.ini tests/ha_runtime -q
 ```
 
-Der GitHub-Actions-Workflow enthält diese Prüfung zusätzlich zur Windows-Suite. Auf dem lokalen Windows-/Python-3.10-System wurde die echte HA-Laufzeitsuite nicht ausgeführt; ein erfolgreicher CI-Lauf oder ein Installationstest in der Zielinstanz steht noch aus. Unterstützungszusagen für ältere HA-Versionen sind daraus nicht abgeleitet.
+Der GitHub-Actions-Workflow enthält diese Prüfung zusätzlich zur Windows-Suite. Auf dem lokalen Windows-/Python-3.10-System kann die echte HA-Laufzeitsuite nicht ausgeführt werden. Die Linux-CI führt sie aus; der jeweilige Status steht im Repository unter Actions. Ein globaler Bluetooth-Hardware-Mock des Testadapters wird für diese reine PV-Integration nicht verwendet, weil er auf eine entfernte habluetooth-Funktion verweist. HA-Flowmanager, Registries und Entitätsplattform bleiben echt. Pydantic wird von der jeweiligen HA-Version bereitgestellt und nicht auf eine dazu widersprüchliche Version überschrieben. Unterstützungszusagen für ältere HA-Versionen sind daraus nicht abgeleitet.
 
 Zusätzlich prüft `scripts/check-ha-config-flow.py` alle Einrichtungsformulare mit den echten Selektoren und der Formularserialisierung von HA 2026.12.4. Dafür gibt es einen eigenen Linux-/Python-3.14-Job. Dieser Test benötigt keinen Broker, keine Wetterabfrage und keine laufende Home-Assistant-Instanz; lokal unter Python 3.10 kann er nicht ausgeführt werden.
