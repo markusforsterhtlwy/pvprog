@@ -9,7 +9,7 @@ import pvlib
 from . import __version__
 from .config import Config
 from .horizon import horizon_angles
-from .weather import MODEL, Weather, minute_weather
+from .weather import HYBRID_MODEL, ICON_MODEL, MODEL, Weather, minute_weather, radiation_segments
 
 
 def utc_timestamp(value) -> pd.Timestamp:
@@ -118,8 +118,12 @@ def calculate_forecast(
     visibility = {}
     diagnostic_minutes = {}
     warnings = [
-        "Stündliche Strahlungsmittel werden innerhalb der Stunde konstant angesetzt; "
-        "keine eigenständige 15-Minuten-Wettervorhersage.",
+        (
+            "Strahlungsmittel gelten konstant für ihr jeweiliges 15-/60-Minuten-Intervall."
+            if weather.model == HYBRID_MODEL
+            else "Stündliche Strahlungsmittel werden innerhalb der Stunde konstant angesetzt; "
+            "keine eigenständige 15-Minuten-Wettervorhersage."
+        ),
         "Diffuse Horizontkorrektur ist eine Näherung; keine elektrische Teilverschattung.",
     ]
     if weather.model == MODEL:
@@ -131,6 +135,13 @@ def calculate_forecast(
         warnings.append(
             "Ertrag heute enthält modellierte vergangene Stunden; keine Ist-Produktion."
         )
+    if weather.model == HYBRID_MODEL:
+        warnings.append(
+            "ICON-D2-Strahlung: Viertelstundenmittel, soweit verfügbar; sonst GeoSphere. "
+            "Temperatur, Wind und Bewölkungsdiagnose bleiben aus GeoSphere Seamless."
+        )
+        if weather.icon_status == "fallback":
+            warnings.append("ICON-D2 nicht verfügbar; vollständiger Rückfall auf GeoSphere.")
     if horizon_metadata and horizon_metadata.get("warning"):
         warnings.append(horizon_metadata["warning"])
     grid_azimuth = np.arange(0, 360, 0.25)
@@ -344,18 +355,28 @@ def calculate_forecast(
             "source": weather.source,
             "model": weather.model,
             "model_components": (
-                ["geosphere_claef_austria", "ecmwf_ifs"]
-                if weather.model == MODEL
+                ([ICON_MODEL] if weather.model == HYBRID_MODEL else [])
+                + ["geosphere_claef_austria", "ecmwf_ifs"]
+                if weather.model in (MODEL, HYBRID_MODEL)
                 else [weather.model]
             ),
             "model_transition": (
                 "provider_managed; exact transition time not supplied"
-                if weather.model == MODEL
+                if weather.model in (MODEL, HYBRID_MODEL)
                 else None
             ),
             "fetched_at": utc_timestamp(weather.fetched_at).isoformat(),
-            "resolution_minutes": 60,
-            "radiation_timestamp": "end_of_preceding_hour",
+            "resolution_minutes": 15 if weather.radiation_15 is not None else 60,
+            "radiation_timestamp": "end_of_preceding_interval",
+            "radiation_segments": radiation_segments(times, met),
+            "icon_status": weather.icon_status,
+            "icon_error": weather.icon_error,
+            "cloud_model": MODEL if weather.model == HYBRID_MODEL else weather.model,
+            "icon_selection": (
+                "provider_managed_ICON-D2/RUC; native_run_time_not_supplied"
+                if weather.model == HYBRID_MODEL
+                else None
+            ),
             "model_run_at": None,
         },
         "horizon": horizon_metadata or {"source": "supplied"},

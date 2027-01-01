@@ -40,7 +40,7 @@
           "elevation_m": "Geländehöhe (m)",
           "albedo": "Bodenreflexionsgrad"
         },
-        "description": "Für Anlagen in Oberösterreich. Kalenderwerte verwenden Europe/Vienna. Voibos liefert die Geländehöhe, sofern verfügbar."
+        "description": "Für Anlagen in Österreich. Kalenderwerte verwenden Europe/Vienna. Voibos liefert die Geländehöhe, sofern verfügbar."
       },
       "menu": {
         "title": "Anlage konfigurieren",
@@ -96,12 +96,14 @@
         "title": "Prognoseeinstellungen",
         "data": {
           "forecast_days": "Prognosezeitraum (Tage zu je 24 Stunden)",
+          "weather_mode": "Wetterprognose",
+          "compare_weather_models": "GeoSphere-Referenzprognose parallel berechnen",
           "refresh_minutes": "Wetter-Aktualisierung (Minuten)",
           "cache_days": "Gültigkeit des Horizontcaches (Tage)",
           "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
           "profile": "Voibos-Horizontprofil"
         },
-        "description": "GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur, Wind und Bewölkung bleiben aus GeoSphere. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
       }
     },
     "error": {
@@ -158,7 +160,7 @@
           "elevation_m": "Geländehöhe (m)",
           "albedo": "Bodenreflexionsgrad"
         },
-        "description": "Für Anlagen in Oberösterreich. Kalenderwerte verwenden Europe/Vienna. Voibos liefert die Geländehöhe, sofern verfügbar."
+        "description": "Für Anlagen in Österreich. Kalenderwerte verwenden Europe/Vienna. Voibos liefert die Geländehöhe, sofern verfügbar."
       },
       "menu": {
         "title": "Anlage konfigurieren",
@@ -214,12 +216,14 @@
         "title": "Prognoseeinstellungen",
         "data": {
           "forecast_days": "Prognosezeitraum (Tage zu je 24 Stunden)",
+          "weather_mode": "Wetterprognose",
+          "compare_weather_models": "GeoSphere-Referenzprognose parallel berechnen",
           "refresh_minutes": "Wetter-Aktualisierung (Minuten)",
           "cache_days": "Gültigkeit des Horizontcaches (Tage)",
           "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
           "profile": "Voibos-Horizontprofil"
         },
-        "description": "GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur, Wind und Bewölkung bleiben aus GeoSphere. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
       }
     },
     "error": {
@@ -237,6 +241,12 @@
     }
   },
   "selector": {
+    "weather_mode": {
+      "options": {
+        "geosphere": "GeoSphere Seamless (stündlich)",
+        "icon_d2_hybrid": "ICON-D2 (15 min) + GeoSphere Seamless"
+      }
+    },
     "menu_action": {
       "options": {
         "site": "Standort",
@@ -267,6 +277,36 @@
   },
   "entity": {
     "sensor": {
+      "model_comparison_status": {
+        "name": "Status Wettermodellvergleich",
+        "state": {
+          "active": "Aktiv",
+          "disabled": "Deaktiviert",
+          "waiting": "Warte auf Berechnung",
+          "fallback": "Rückfall auf GeoSphere"
+        }
+      },
+      "model_hybrid_today_kwh": {
+        "name": "Hybrid-Rohprognose heute"
+      },
+      "model_geosphere_today_kwh": {
+        "name": "GeoSphere-Rohprognose heute"
+      },
+      "model_difference_today_kwh": {
+        "name": "Rohprognosedifferenz heute"
+      },
+      "model_comparison_series": {
+        "name": "Wettermodellvergleich Verlauf"
+      },
+      "model_hybrid_error_yesterday_kwh": {
+        "name": "Hybrid-Rohabweichung gestern"
+      },
+      "model_geosphere_error_yesterday_kwh": {
+        "name": "GeoSphere-Rohabweichung gestern"
+      },
+      "model_improvement_yesterday_kwh": {
+        "name": "Verringerung absoluter Fehler gestern"
+      },
       "diagnostic_status": {
         "name": "Status Strahlungsdiagnose",
         "state": {

@@ -14,6 +14,7 @@ Du richtest deine Anlage direkt in Home Assistant ein. Die Berechnung läuft in 
 ## Was PVPROG dir bietet
 
 - **Bis zu sieben Tage Vorschau:** Wähle einen Prognosezeitraum von 1–7 Tagen. Leistung und Energie werden in 15-Minuten-Intervallen ausgegeben.
+- **Optional feinere Wetterdaten:** Nutze GHI, DNI und DHI von ICON-D2 als Viertelstundenmittel für den kurzfristigen Bereich und GeoSphere Seamless für die weiteren Tage. Ein Parallelvergleich zeigt, wie beide Rohprognosen gegenüber deiner tatsächlichen Erzeugung abschneiden.
 - **Deine Anlage im Detail:** Hinterlege mehrere Modulflächen mit unterschiedlichen Ausrichtungen, Neigungen und Standorten und ordne sie deinen Wechselrichtern zu. Du erhältst Prognosen für die Gesamtanlage, die Wechselrichter und die einzelnen Flächen.
 - **Lokale Verschattung:** Gelände- und Oberflächenhorizonte von Voibos berücksichtigen, wann die Sonne am Anlagenstandort sichtbar oder verdeckt ist. Modulposition und Montagehöhe fließen in die Horizontabfrage ein.
 - **Einbindung in Home Assistant:** Nutze Prognosesensoren für eigene Anzeigen und Automationen und wähle PVPROG als Solarprognoseanbieter im Energie-Dashboard aus.
@@ -55,7 +56,7 @@ Die [Schritt-für-Schritt-Anleitung](docs/home-assistant.md) erklärt alle Einst
 
 ## Wetter, Horizont und lokale Daten
 
-PVPROG nutzt **GeoSphere Seamless über Open-Meteo** mit C-LAEF- und ECMWF-Wetterdaten sowie **Voibos** für den Gelände- und Oberflächenhorizont. Die lokale Berechnung berücksichtigt Sonnenstand, Einstrahlung, Bodenreflexion, Modultemperatur, Verluste und Wechselrichtergrenzen.
+PVPROG nutzt **GeoSphere Seamless über Open-Meteo** mit C-LAEF- und ECMWF-Wetterdaten sowie **Voibos** für den Gelände- und Oberflächenhorizont. Optional ergänzen **DWD ICON-D2**-Strahlungswerte im 15-Minuten-Raster die kurzfristige Prognose. Die lokale Berechnung berücksichtigt Sonnenstand, Einstrahlung, Bodenreflexion, Modultemperatur, Verluste und Wechselrichtergrenzen.
 
 Wetter- und Horizontabfragen übermitteln die dafür benötigten Standortangaben an die jeweiligen Anbieter; bei Voibos gehört dazu die Modulhöhe. Prognosearchive, aufgezeichnete Produktionsmesswerte und die Kalibrierung bleiben lokal in Home Assistant. Die Archivierung ist einstellbar, mit einer Aufbewahrung von 1–365 Tagen.
 

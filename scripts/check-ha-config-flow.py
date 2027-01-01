@@ -46,7 +46,13 @@ async def main():
     await flow.async_step_array(values)
     check_form(await flow.async_step_arrays())
     check_form(await flow.async_step_inverters())
-    check_form(await flow.async_step_settings())
+    settings = await flow.async_step_settings()
+    check_form(settings)
+    values = settings["data_schema"]({})
+    values.update(weather_mode="icon_d2_hybrid", compare_weather_models=True)
+    await flow.async_step_settings(values)
+    assert flow.draft["plant"]["weather_mode"] == "icon_d2_hybrid"
+    assert flow.draft["plant"]["compare_weather_models"]
     check_form(await flow.async_step_calibration())
     check_form(await flow.async_step_diagnostics())
     from homeassistant.helpers import entity_registry as er

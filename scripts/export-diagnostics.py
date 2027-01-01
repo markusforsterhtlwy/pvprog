@@ -30,6 +30,9 @@ def export(archive, output, *, array=None, format="csv"):
                     "actual_power_w",
                     "error_w",
                     "raw_error_w",
+                    "geosphere_raw_forecast_power_w",
+                    "geosphere_raw_error_w",
+                    "raw_absolute_error_improvement_w",
                     "calibration_factor",
                     "cloud_status",
                 )

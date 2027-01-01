@@ -170,6 +170,14 @@ def quarter_result(row, observations, source):
             error_w=round(power - row["forecast_power_w"], 6),
             raw_error_w=round(power - row["raw_forecast_power_w"], 6),
         )
+        if "geosphere_raw_forecast_power_w" in row:
+            reference_error = power - row["geosphere_raw_forecast_power_w"]
+            result.update(
+                geosphere_raw_error_w=round(reference_error, 6),
+                raw_absolute_error_improvement_w=round(
+                    abs(reference_error) - abs(result["raw_error_w"]), 6
+                ),
+            )
     return result
 
 
@@ -198,6 +206,18 @@ def summary(rows, start, end):
                     / len(valid),
                     6,
                 )
+        paired = [row for row in valid if "geosphere_raw_error_w" in row]
+        values["model_compared_intervals"] = len(paired)
+        if paired:
+            values["geosphere_raw_mae_w"] = round(
+                sum(abs(row["geosphere_raw_error_w"]) for row in paired) / len(paired), 6
+            )
+            values["hybrid_raw_paired_mae_w"] = round(
+                sum(abs(row["raw_error_w"]) for row in paired) / len(paired), 6
+            )
+            values["raw_mae_improvement_w"] = round(
+                values["geosphere_raw_mae_w"] - values["hybrid_raw_paired_mae_w"], 6
+            )
         groups[regime] = values
     valid_count = sum(row["status"] == "ok" for row in rows)
     return {

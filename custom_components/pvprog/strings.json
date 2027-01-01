@@ -40,7 +40,7 @@
           "elevation_m": "Ground elevation (m)",
           "albedo": "Ground albedo"
         },
-        "description": "For installations in Upper Austria. Calendar outputs use Europe/Vienna. Voibos supplies the ground elevation when available."
+        "description": "For installations in Austria. Calendar outputs use Europe/Vienna. Voibos supplies the ground elevation when available."
       },
       "menu": {
         "title": "Plant configuration",
@@ -96,12 +96,14 @@
         "title": "Forecast settings",
         "data": {
           "forecast_days": "Forecast horizon (days, 24 hours each)",
+          "weather_mode": "Weather forecast",
+          "compare_weather_models": "Calculate GeoSphere reference forecast in parallel",
           "refresh_minutes": "Weather update interval (minutes)",
           "cache_days": "Horizon cache lifetime (days)",
           "retry_hours": "Retry interval after a horizon error (hours)",
           "profile": "Voibos horizon profile"
         },
-        "description": "GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature, wind and cloud context stay from GeoSphere. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
       }
     },
     "error": {
@@ -158,7 +160,7 @@
           "elevation_m": "Ground elevation (m)",
           "albedo": "Ground albedo"
         },
-        "description": "For installations in Upper Austria. Calendar outputs use Europe/Vienna. Voibos supplies the ground elevation when available."
+        "description": "For installations in Austria. Calendar outputs use Europe/Vienna. Voibos supplies the ground elevation when available."
       },
       "menu": {
         "title": "Plant configuration",
@@ -214,12 +216,14 @@
         "title": "Forecast settings",
         "data": {
           "forecast_days": "Forecast horizon (days, 24 hours each)",
+          "weather_mode": "Weather forecast",
+          "compare_weather_models": "Calculate GeoSphere reference forecast in parallel",
           "refresh_minutes": "Weather update interval (minutes)",
           "cache_days": "Horizon cache lifetime (days)",
           "retry_hours": "Retry interval after a horizon error (hours)",
           "profile": "Voibos horizon profile"
         },
-        "description": "GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature, wind and cloud context stay from GeoSphere. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
       }
     },
     "error": {
@@ -237,6 +241,12 @@
     }
   },
   "selector": {
+    "weather_mode": {
+      "options": {
+        "geosphere": "GeoSphere Seamless (hourly)",
+        "icon_d2_hybrid": "ICON-D2 (15 min) + GeoSphere Seamless"
+      }
+    },
     "menu_action": {
       "options": {
         "site": "Location",
@@ -267,6 +277,36 @@
   },
   "entity": {
     "sensor": {
+      "model_comparison_status": {
+        "name": "Weather model comparison status",
+        "state": {
+          "active": "Active",
+          "disabled": "Disabled",
+          "waiting": "Waiting",
+          "fallback": "GeoSphere fallback"
+        }
+      },
+      "model_hybrid_today_kwh": {
+        "name": "Hybrid raw yield today"
+      },
+      "model_geosphere_today_kwh": {
+        "name": "GeoSphere raw yield today"
+      },
+      "model_difference_today_kwh": {
+        "name": "Raw forecast difference today"
+      },
+      "model_comparison_series": {
+        "name": "Weather model comparison series"
+      },
+      "model_hybrid_error_yesterday_kwh": {
+        "name": "Hybrid raw error yesterday"
+      },
+      "model_geosphere_error_yesterday_kwh": {
+        "name": "GeoSphere raw error yesterday"
+      },
+      "model_improvement_yesterday_kwh": {
+        "name": "Absolute error reduction yesterday"
+      },
       "diagnostic_status": {
         "name": "Radiation diagnostic status",
         "state": {

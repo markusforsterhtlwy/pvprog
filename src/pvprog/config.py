@@ -75,6 +75,8 @@ class HorizonSettings(Model):
 class Config(Model):
     schema_version: Literal[1] = 1
     forecast_days: int = Field(default=7, ge=1, le=7, strict=True)
+    weather_mode: Literal["geosphere", "icon_d2_hybrid"] = "geosphere"
+    compare_weather_models: bool = True
     site: Site
     inverters: tuple[Inverter, ...] = Field(min_length=1)
     arrays: tuple[Array, ...] = Field(min_length=1)

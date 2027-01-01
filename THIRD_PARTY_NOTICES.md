@@ -70,9 +70,9 @@ Die Bibliothekslizenz allein beschreibt nicht zwingend das gesamte Wheel: NumPy/
 |---|---|---|
 | Open-Meteo API-Daten | [CC BY 4.0](https://open-meteo.com/en/licence) | Wetterwerte, daraus berechnete PV-Prognosen |
 | Öffentlicher Open-Meteo-Endpunkt | [Nichtkommerzielle API-Nutzung; Abrufgrenzen laut Tarif](https://open-meteo.com/en/pricing) | Dienstbedingungen sind von der Datenlizenz zu unterscheiden |
-| GeoSphere / ECMWF über Open-Meteo | Quellenkennzeichnung des verwendeten GeoSphere-Seamless-Modells beibehalten | C-LAEF-/ECMWF-Wetterdaten |
+| DWD / GeoSphere / ECMWF über Open-Meteo | Quellenkennzeichnung des verwendeten Wettermodells (ICON-D2 oder GeoSphere Seamless) beibehalten | ICON-D2-/C-LAEF-/ECMWF-Wetterdaten |
 | Voibos / geoland.at / Rechenraum GmbH | [CC BY 4.0 für die API-Ressourcen der Sonnenstandsanalyse](https://www.data.gv.at/datasets/e04221bc-7309-48b8-bffd-77655c626b8d?locale=de) | Horizontprofile aus Gelände-/Oberflächenmodellen |
 
-Kennzeichnung: Wetterdaten von Open-Meteo / GeoSphere / ECMWF; Horizontdaten von Voibos / geoland.at / Rechenraum GmbH. PVPROG interpoliert, verschattet und modelliert diese Eingänge und wendet gegebenenfalls einen Kalibrierungsfaktor an. Die Ergebnisse sind abgeleitete Modellwerte. Lizenzlink: https://creativecommons.org/licenses/by/4.0/ .
+Kennzeichnung: Wetterdaten von Open-Meteo / DWD / GeoSphere / ECMWF; Horizontdaten von Voibos / geoland.at / Rechenraum GmbH. PVPROG interpoliert, verschattet und modelliert diese Eingänge und wendet gegebenenfalls einen Kalibrierungsfaktor an. Die Ergebnisse sind abgeleitete Modellwerte. Lizenzlink: https://creativecommons.org/licenses/by/4.0/ .
 
 Der Open-Meteo-Servercode steht unter AGPL-3.0; er wird hier nur als entfernter HTTP-Dienst genutzt und nicht mitgeliefert. Ebenso werden Voibos-Servercode und dessen Bibliotheken nicht in PVPROG eingebettet. Die API-Ressourcenlizenz gilt nicht pauschal für Anbieterhandbücher, Logos oder sämtliche Ausgangs-Rasterdaten. DGM-/BEV-Raster werden von der aktiven Integration nicht direkt importiert.

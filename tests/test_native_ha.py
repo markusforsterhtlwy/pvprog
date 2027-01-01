@@ -441,6 +441,86 @@ def test_setup_executor_sensor_rollups_and_unload(ha_api, config, forecast_data,
     assert ("reload", entry.entry_id) in ha_api.calls
 
 
+def test_hybrid_options_sensor_comparison_archive_and_return_to_baseline(
+    ha_api, config, forecast_data, monkeypatch
+):
+    from pvprog.model_comparison import paired_forecast
+
+    original = settings(config)
+    flow = ha_api.flow.PVProgOptionsFlow()
+    flow.hass, flow._config_entry = ha_api.hass, ha_api.Entry(original)
+    run(flow.async_step_init())
+    form = run(flow.async_step_settings())
+    values = form["data_schema"]({})
+    assert values["weather_mode"] == "geosphere" and values["compare_weather_models"]
+    values.update(weather_mode="icon_d2_hybrid", compare_weather_models=True)
+    assert run(flow.async_step_settings(values))["step_id"] == "menu"
+    assert flow.draft["plant"]["weather_mode"] == "icon_d2_hybrid"
+    assert original["plant"].get("weather_mode", "geosphere") == "geosphere"
+    values["weather_mode"] = "invalid"
+    assert run(flow.async_step_settings(values))["errors"]["base"] == "invalid_settings"
+
+    configured = config.model_copy(update={"weather_mode": "icon_d2_hybrid"})
+    raw = deepcopy(forecast_data)
+    raw["weather"].update(
+        model="icon_d2_15min_geosphere_seamless",
+        icon_status="available",
+        radiation_segments=[
+            {
+                "start": raw["forecast_start"],
+                "end": raw["forecast_end"],
+                "model": "dwd_icon_d2",
+                "resolution_minutes": 15,
+            }
+        ],
+    )
+    reference = deepcopy(raw)
+    reference["summary"]["energy_today_kwh"] *= 0.8
+    raw["model_comparison"] = paired_forecast(raw, reference)
+    engine = importlib.import_module("custom_components.pvprog._engine.forecast")
+    monkeypatch.setattr(engine, "build_forecast", lambda *a: deepcopy(raw))
+    entry = ha_api.Entry(settings(configured))
+    coordinator = ha_api.coordinator.PVProgCoordinator(ha_api.hass, entry)
+    entry.runtime_data = coordinator
+    run(coordinator.async_config_entry_first_refresh())
+    entities = []
+    run(ha_api.sensor.async_setup_entry(ha_api.hass, entry, entities.extend))
+    assert len(entities) == 69
+    model = {e.entity_description.key: e for e in entities if "model_" in e.entity_description.key}
+    assert model["model_comparison_status"].native_value == "active"
+    assert model["model_hybrid_today_kwh"].native_value == raw["summary"]["energy_today_kwh"]
+    assert model["model_difference_today_kwh"].native_value == pytest.approx(
+        raw["summary"]["energy_today_kwh"] * 0.2, abs=1e-6
+    )
+    assert len(model["model_comparison_series"].extra_state_attributes["forecast"]) == 192
+    coordinator.comparison_data = {
+        "yesterday": {
+            "date": (
+                datetime.now(timezone.utc).astimezone(ZoneInfo("Europe/Vienna")).date()
+                - timedelta(days=1)
+            ).isoformat(),
+            "model_comparison": {
+                "hybrid_error_kwh": -1,
+                "geosphere_error_kwh": -3,
+                "absolute_error_improvement_kwh": 2,
+            },
+        },
+        "days": [],
+    }
+    assert model["model_improvement_yesterday_kwh"].native_value == 2
+    coordinator.data["weather"]["icon_status"] = "fallback"
+    coordinator.data["weather"]["radiation_segments"] = []
+    assert model["model_comparison_status"].native_value == "fallback"
+    status = next(e for e in entities if e.entity_description.key == "status")
+    assert status.native_value == "degraded"
+    ha_api.entities["sensor.model_test"] = SimpleNamespace(
+        entity_id="sensor.model_test", unique_id="entry01:plant:plant:model_comparison_status"
+    )
+    baseline = ha_api.coordinator.PVProgCoordinator(ha_api.hass, ha_api.Entry(settings(config)))
+    ha_api.component.cleanup_removed_scopes(ha_api.hass, entry, baseline)
+    assert "sensor.model_test" not in ha_api.entities
+
+
 def test_failed_update_marks_sensors_unavailable(ha_api, config, forecast_data, monkeypatch):
     forecast_module = importlib.import_module("custom_components.pvprog._engine.forecast")
     monkeypatch.setattr(forecast_module, "build_forecast", lambda *args: deepcopy(forecast_data))

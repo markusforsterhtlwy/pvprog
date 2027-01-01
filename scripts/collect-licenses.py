@@ -205,14 +205,15 @@ def write_notices(snapshot, target):
             "[Nichtkommerzielle API-Nutzung; Abrufgrenzen laut Tarif]"
             "(https://open-meteo.com/en/pricing) | "
             "Dienstbedingungen sind von der Datenlizenz zu unterscheiden |",
-            "| GeoSphere / ECMWF über Open-Meteo | Quellenkennzeichnung des "
-            "verwendeten GeoSphere-Seamless-Modells beibehalten | C-LAEF-/ECMWF-Wetterdaten |",
+            "| DWD / GeoSphere / ECMWF über Open-Meteo | Quellenkennzeichnung des "
+            "verwendeten Wettermodells (ICON-D2 oder GeoSphere Seamless) beibehalten | "
+            "ICON-D2-/C-LAEF-/ECMWF-Wetterdaten |",
             "| Voibos / geoland.at / Rechenraum GmbH | "
             "[CC BY 4.0 für die API-Ressourcen der Sonnenstandsanalyse]"
             "(https://www.data.gv.at/datasets/e04221bc-7309-48b8-bffd-77655c626b8d?locale=de) | "
             "Horizontprofile aus Gelände-/Oberflächenmodellen |",
             "",
-            "Kennzeichnung: Wetterdaten von Open-Meteo / GeoSphere / ECMWF; "
+            "Kennzeichnung: Wetterdaten von Open-Meteo / DWD / GeoSphere / ECMWF; "
             "Horizontdaten von Voibos / geoland.at / Rechenraum GmbH. "
             "PVPROG interpoliert, verschattet und modelliert diese Eingänge und wendet "
             "gegebenenfalls einen Kalibrierungsfaktor an. Die Ergebnisse sind abgeleitete "

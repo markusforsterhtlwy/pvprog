@@ -6,6 +6,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pvprog"
 
 FIELDS = {
+    "weather_mode": ("Weather forecast", "Wetterprognose"),
+    "compare_weather_models": (
+        "Calculate GeoSphere reference forecast in parallel",
+        "GeoSphere-Referenzprognose parallel berechnen",
+    ),
     "counter_gap_max_minutes": (
         "Maximum counter gap (minutes between valid readings)",
         "Maximale Zählerlücke (Minuten zwischen gültigen Ständen)",
@@ -122,7 +127,15 @@ STEPS = {
     "settings": (
         "Forecast settings",
         "Prognoseeinstellungen",
-        ["forecast_days", "refresh_minutes", "cache_days", "retry_hours", "profile"],
+        [
+            "forecast_days",
+            "weather_mode",
+            "compare_weather_models",
+            "refresh_minutes",
+            "cache_days",
+            "retry_hours",
+            "profile",
+        ],
     ),
 }
 ERRORS = {
@@ -181,6 +194,23 @@ ERRORS = {
     ),
 }
 SENSORS = {
+    "model_comparison_status": ("Weather model comparison status", "Status Wettermodellvergleich"),
+    "model_hybrid_today_kwh": ("Hybrid raw yield today", "Hybrid-Rohprognose heute"),
+    "model_geosphere_today_kwh": ("GeoSphere raw yield today", "GeoSphere-Rohprognose heute"),
+    "model_difference_today_kwh": ("Raw forecast difference today", "Rohprognosedifferenz heute"),
+    "model_comparison_series": ("Weather model comparison series", "Wettermodellvergleich Verlauf"),
+    "model_hybrid_error_yesterday_kwh": (
+        "Hybrid raw error yesterday",
+        "Hybrid-Rohabweichung gestern",
+    ),
+    "model_geosphere_error_yesterday_kwh": (
+        "GeoSphere raw error yesterday",
+        "GeoSphere-Rohabweichung gestern",
+    ),
+    "model_improvement_yesterday_kwh": (
+        "Absolute error reduction yesterday",
+        "Verringerung absoluter Fehler gestern",
+    ),
     "diagnostic_status": ("Radiation diagnostic status", "Status Strahlungsdiagnose"),
     "diagnostic_visible_error_w": (
         "Diagnostic error visible sun",
@@ -264,10 +294,10 @@ def build():
             "Eigene Koordinaten werden nur bei aktivierter Option verwendet."
         )
         steps["site"]["description"] = (
-            "For installations in Upper Austria. Calendar outputs use Europe/Vienna. "
+            "For installations in Austria. Calendar outputs use Europe/Vienna. "
             "Voibos supplies the ground elevation when available."
             if index == 0
-            else "Für Anlagen in Oberösterreich. Kalenderwerte verwenden Europe/Vienna. "
+            else "Für Anlagen in Österreich. Kalenderwerte verwenden Europe/Vienna. "
             "Voibos liefert die Geländehöhe, sofern verfügbar."
         )
         steps["recording"]["description"] = (
@@ -307,6 +337,16 @@ def build():
             "Anschließend in der Übersicht speichern."
         )
         steps["settings"]["description"] = (
+            "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. "
+            "Temperature, wind and cloud context stay from GeoSphere. Parallel comparison "
+            "uses raw forecasts without calibration and additional calculation/storage. "
+            "Save in the overview. "
+            if index == 0
+            else "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. "
+            "Temperatur, Wind und Bewölkung bleiben aus GeoSphere. Parallelvergleich mit "
+            "Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. "
+            "In der Übersicht speichern. "
+        ) + (
             "GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. "
             "The provider determines the model transition. "
             "Incomplete calendar days have no full-day yield."
@@ -320,6 +360,12 @@ def build():
         sensors["status"]["state"] = {
             "ok": "Ready" if index == 0 else "Bereit",
             "degraded": "Degraded" if index == 0 else "Eingeschränkt",
+        }
+        sensors["model_comparison_status"]["state"] = {
+            "active": "Active" if index == 0 else "Aktiv",
+            "disabled": "Disabled" if index == 0 else "Deaktiviert",
+            "waiting": "Waiting" if index == 0 else "Warte auf Berechnung",
+            "fallback": "GeoSphere fallback" if index == 0 else "Rückfall auf GeoSphere",
         }
         sensors["comparison_status"]["state"] = {
             key: value[index]
@@ -372,6 +418,16 @@ def build():
             "config": config,
             "options": config,
             "selector": {
+                "weather_mode": {
+                    "options": {
+                        "geosphere": "GeoSphere Seamless (hourly)"
+                        if index == 0
+                        else "GeoSphere Seamless (stündlich)",
+                        "icon_d2_hybrid": "ICON-D2 (15 min) + GeoSphere Seamless"
+                        if index == 0
+                        else "ICON-D2 (15 min) + GeoSphere Seamless",
+                    }
+                },
                 "menu_action": {
                     "options": {
                         key: value[index]

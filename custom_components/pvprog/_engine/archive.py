@@ -257,6 +257,7 @@ class ForecastArchive:
                         ),
                     )
                     selected = None
+                    selected_prediction = None
                     invalid_forecasts = 0
                     for record_id, archived_at, blob in candidates:
                         try:
@@ -288,6 +289,7 @@ class ForecastArchive:
                                 "weather_model": weather_model,
                             },
                         }
+                        selected_prediction = prediction
                         break
                     samples = connection.execute(
                         """SELECT payload FROM actuals
@@ -306,6 +308,12 @@ class ForecastArchive:
                         settings=settings,
                     )
                     result["skipped_invalid_forecasts"] = invalid_forecasts
+                    if selected_prediction is not None:
+                        from .model_comparison import daily_model_comparison
+
+                        result["model_comparison"] = daily_model_comparison(
+                            selected_prediction, start, end, result
+                        )
                     if selected is None and invalid_forecasts:
                         result["status"] = "invalid_forecast"
                     connection.execute(

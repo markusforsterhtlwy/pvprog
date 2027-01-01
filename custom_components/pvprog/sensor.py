@@ -161,6 +161,47 @@ DIAGNOSTIC_MODE_DESCRIPTIONS = (
         for regime in ("visible", "hidden", "transition", "mixed")
     ),
 )
+MODEL_DESCRIPTIONS = (
+    SensorEntityDescription(
+        key="model_comparison_status",
+        translation_key="model_comparison_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=["active", "disabled", "waiting", "fallback"],
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    *(
+        SensorEntityDescription(
+            key=key,
+            translation_key=key,
+            device_class=SensorDeviceClass.ENERGY,
+            native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        )
+        for key in (
+            "model_hybrid_today_kwh",
+            "model_geosphere_today_kwh",
+            "model_difference_today_kwh",
+        )
+    ),
+    SensorEntityDescription(
+        key="model_comparison_series",
+        translation_key="model_comparison_series",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+)
+MODEL_DAILY_DESCRIPTIONS = tuple(
+    SensorEntityDescription(
+        key=key,
+        translation_key=key,
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+    )
+    for key in (
+        "model_hybrid_error_yesterday_kwh",
+        "model_geosphere_error_yesterday_kwh",
+        "model_improvement_yesterday_kwh",
+    )
+)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -182,6 +223,14 @@ async def async_setup_entry(hass, entry, async_add_entities):
         PVProgDiagnosticSensor(coordinator, description)
         for description in DIAGNOSTIC_MODE_DESCRIPTIONS
     )
+    if coordinator.plant.weather_mode == "icon_d2_hybrid":
+        entities.extend(
+            PVProgModelSensor(coordinator, description) for description in MODEL_DESCRIPTIONS
+        )
+        entities.extend(
+            PVProgComparisonSensor(coordinator, description)
+            for description in MODEL_DAILY_DESCRIPTIONS
+        )
     async_add_entities(entities)
 
 
@@ -215,6 +264,7 @@ class PVProgSensor(PVProgEntity, SensorEntity):
                 or self.coordinator.comparison_error
                 or data.get("calibration", {}).get("status") == "archive_error"
                 or self.coordinator.diagnostic_error
+                or data.get("weather", {}).get("icon_status") == "fallback"
             )
             return "degraded" if degraded else "ok"
         if key == "generated_at":
@@ -240,7 +290,7 @@ class PVProgSensor(PVProgEntity, SensorEntity):
             "generated_at": data["generated_at"],
             "forecast_days": data.get("forecast_days", self.coordinator.plant.forecast_days),
             "weather_model": data["weather"].get("model"),
-            "attribution": "Voibos / geoland.at; Open-Meteo / GeoSphere / ECMWF",
+            "attribution": "Voibos / geoland.at; Open-Meteo / DWD / GeoSphere / ECMWF",
             "calibration_factor": data.get("calibration", {}).get("factor", 1),
             "calibration_status": data.get("calibration", {}).get("status"),
         }
@@ -317,6 +367,13 @@ class PVProgComparisonSensor(PVProgSensor):
             return data["yesterday"]["status"]
         if key == "comparison_history":
             return sum(day["status"] == "ok" for day in data["days"])
+        if key.startswith("model_"):
+            field = {
+                "model_hybrid_error_yesterday_kwh": "hybrid_error_kwh",
+                "model_geosphere_error_yesterday_kwh": "geosphere_error_kwh",
+                "model_improvement_yesterday_kwh": "absolute_error_improvement_kwh",
+            }[key]
+            return data["yesterday"].get("model_comparison", {}).get(field)
         field = {
             "comparison_forecast_yesterday_kwh": "forecast_kwh",
             "comparison_actual_yesterday_kwh": "actual_kwh",
@@ -337,6 +394,72 @@ class PVProgComparisonSensor(PVProgSensor):
         if self.entity_description.key == "comparison_history":
             result["days"] = data["days"]
         return result
+
+
+class PVProgModelSensor(PVProgSensor):
+    """Paired uncalibrated AC forecasts; do not compare a corrected run to a raw one."""
+
+    def __init__(self, coordinator, description):
+        super().__init__(coordinator, "plant", "plant", coordinator.plant.site.name, description)
+
+    @property
+    def native_value(self):
+        data = self.coordinator.data or {}
+        pair = data.get("model_comparison", {})
+        key = self.entity_description.key
+        if key == "model_comparison_status":
+            if not self.coordinator.plant.compare_weather_models:
+                return "disabled"
+            if not pair:
+                return "waiting"
+            segments = data.get("weather", {}).get("radiation_segments", [])
+            return (
+                "active"
+                if any(
+                    segment["model"] == "dwd_icon_d2" and segment["end"] > data["forecast_start"]
+                    for segment in segments
+                )
+                else "fallback"
+            )
+        if not pair:
+            return None
+        if key == "model_comparison_series":
+            return len(pair["hybrid"]["intervals"])
+        hybrid = pair["hybrid"]["summary"].get("energy_today_kwh")
+        reference = pair["geosphere"]["summary"].get("energy_today_kwh")
+        if key == "model_hybrid_today_kwh":
+            return hybrid
+        if key == "model_geosphere_today_kwh":
+            return reference
+        return (
+            round(hybrid - reference, 6) if hybrid is not None and reference is not None else None
+        )
+
+    @property
+    def extra_state_attributes(self):
+        data = self.coordinator.data or {}
+        pair = data.get("model_comparison", {})
+        attributes = {
+            "basis": pair.get("basis"),
+            "weather": data.get("weather"),
+            "generated_at": data.get("generated_at"),
+            "daily_comparison": (self.coordinator.comparison_data or {})
+            .get("yesterday", {})
+            .get("model_comparison", {"status": "not_recorded"}),
+        }
+        if self.entity_description.key == "model_comparison_series" and pair:
+            attributes["forecast"] = [
+                {
+                    "start": hybrid["start"],
+                    "end": hybrid["end"],
+                    "hybrid_raw_power_w": hybrid["power_w"],
+                    "geosphere_raw_power_w": reference["power_w"],
+                }
+                for hybrid, reference in zip(
+                    pair["hybrid"]["intervals"], pair["geosphere"]["intervals"]
+                )
+            ]
+        return attributes
 
 
 class PVProgDiagnosticSensor(PVProgSensor):

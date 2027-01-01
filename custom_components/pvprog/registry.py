@@ -17,7 +17,11 @@ def cleanup_removed_scopes(hass, entry, coordinator):
             obsolete_day = parts[3].startswith("energy_day_") and parts[3] not in {
                 f"energy_day_{day}_kwh" for day in range(2, coordinator.plant.forecast_days)
             }
-            if (parts[1], parts[2]) not in valid or obsolete_day:
+            obsolete_model = (
+                parts[3].startswith("model_")
+                and coordinator.plant.weather_mode != "icon_d2_hybrid"
+            )
+            if (parts[1], parts[2]) not in valid or obsolete_day or obsolete_model:
                 entities.async_remove(entity.entity_id)
     devices = dr.async_get(hass)
     valid_ids = {coordinator.entry_id} | {

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pvprog"
-version = "0.9.1"
+version = "0.10.0"
 description = "PVPROG – Solar forecast Austria: PV-Ertragsprognose für Home Assistant"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]

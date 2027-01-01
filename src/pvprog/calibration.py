@@ -35,6 +35,7 @@ def plant_signature(plant):
     """Normalize old configs; ignore labels and retrieval/forecast window settings."""
     physical = Config.model_validate(plant).model_dump(mode="json")
     physical.pop("forecast_days")
+    physical.pop("compare_weather_models")
     physical["site"].pop("name")
     physical["arrays"].sort(key=lambda row: row["id"])
     physical["inverters"].sort(key=lambda row: row["id"])

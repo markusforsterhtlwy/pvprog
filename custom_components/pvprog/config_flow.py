@@ -375,6 +375,8 @@ class PlantFlow:
         defaults = {
             "refresh_minutes": self.draft["refresh_minutes"],
             "forecast_days": self.draft["plant"].get("forecast_days", 7),
+            "weather_mode": self.draft["plant"].get("weather_mode", "geosphere"),
+            "compare_weather_models": self.draft["plant"].get("compare_weather_models", True),
             "cache_days": horizon["cache_days"],
             **horizon["voibos"],
         }
@@ -390,6 +392,9 @@ class PlantFlow:
                     raise ValueError("invalid interval")
                 if not 1 <= values["forecast_days"] <= 7:
                     raise ValueError("invalid forecast range")
+                weather_mode = user_input.get("weather_mode", defaults["weather_mode"])
+                if weather_mode not in ("geosphere", "icon_d2_hybrid"):
+                    raise ValueError("invalid weather model")
                 from ._engine.config import HorizonSettings
 
                 checked = HorizonSettings(
@@ -400,10 +405,14 @@ class PlantFlow:
                 self.draft["plant"]["horizon"] = checked.model_dump(mode="json")
                 self.draft["refresh_minutes"] = values["refresh_minutes"]
                 self.draft["plant"]["forecast_days"] = values["forecast_days"]
+                self.draft["plant"]["weather_mode"] = weather_mode
+                self.draft["plant"]["compare_weather_models"] = bool(
+                    user_input.get("compare_weather_models", defaults["compare_weather_models"])
+                )
                 return await self.async_step_menu()
             except (ValueError, TypeError):
                 errors["base"] = "invalid_settings"
-                defaults = user_input
+                defaults = {**defaults, **user_input}
         return self.async_show_form(
             step_id="settings",
             errors=errors,
@@ -412,6 +421,12 @@ class PlantFlow:
                     schema.Required("forecast_days", default=defaults["forecast_days"]): number(
                         1, 7, 1
                     ),
+                    schema.Required("weather_mode", default=defaults["weather_mode"]): choice(
+                        ["geosphere", "icon_d2_hybrid"], "weather_mode"
+                    ),
+                    schema.Required(
+                        "compare_weather_models", default=defaults["compare_weather_models"]
+                    ): selector.BooleanSelector(),
                     schema.Required("refresh_minutes", default=defaults["refresh_minutes"]): number(
                         5, 15, 1
                     ),

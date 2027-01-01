@@ -86,6 +86,39 @@ GeoSphere Seamless bevorzugt C-LAEF im Nahbereich und ergänzt später ECMWF. Di
 
 **Ertrag heute** ist eine Ausnahme beim Zeitfenster: Die Berechnung umfasst lokale Mitternacht bis zur nächsten lokalen Mitternacht. Dazu werden auch Wetterdaten für die vergangenen Tagesstunden abgerufen und mit derselben Anlagen- und Horizontkonfiguration berechnet. An Sommerzeitwechseln sind das 23 beziehungsweise 25 Stunden. Der Wert entsteht vollständig aus dem Modell; die ausgewählten Ist-Sensoren werden nicht hineingemischt. Er aktualisiert sich bei jedem Lauf und ist keine vor Tagesbeginn festgehaltene Vorhersage. Der tägliche Prognosevergleich verwendet deshalb ausschließlich die ursprünglichen Zukunftsintervalle eines vor Tagesbeginn archivierten Laufs. Fehlen Wetterdaten für den vollständigen Berechnungszeitraum, wird keine verkürzte Tagesprognose als vollständiger Ertrag ausgegeben.
 
+## Optional ICON-D2 und Wettermodellvergleich
+
+Unter **Konfigurieren → Prognoseeinstellungen → Wetterprognose** kannst du zwischen **GeoSphere Seamless (stündlich)** und **ICON-D2 (15 min) + GeoSphere Seamless** wählen. Anschließend in der Anlagenübersicht **Speichern** wählen. Bestehende Anlagen bleiben bei GeoSphere; das Update allein aktiviert ICON-D2 nicht.
+
+Der Hybridmodus fragt GHI (`shortwave_radiation`), DNI (`direct_normal_irradiance`) und DHI (`diffuse_radiation`) als Viertelstundenmittel in W/m² über Open-Meteo ab. Ein Zeitstempel 11:15 beschreibt die vorangegangenen 15 Minuten, 11:00–11:15. Vollständige Strahlungstripel werden innerhalb ihres Viertelstundenintervalls konstant angesetzt. Sonnenstand, Verschattung und PV-Leistung werden weiterhin minütlich berechnet.
+
+Die Zusatzabfrage ist auf höchstens 48 Stunden ab dem aktuellen Viertelstundenraster begrenzt. Die tatsächlich verfügbare Reichweite kann kürzer sein. Fehlende, negative oder ungültige Komponenten führen für das gesamte betroffene Strahlungstripel zum Rückfall auf GeoSphere; die weiteren Tage kommen ebenfalls aus GeoSphere Seamless. Bei einem ICON-Abruffehler bleibt die vollständige GeoSphere-Prognose verfügbar und der Prognosestatus wird eingeschränkt. Es werden keine ICON-Werte über ihren gültigen Zeitraum hinaus fortgeschrieben. Die sieben Tage und die Energie-Schnittstelle bleiben nutzbar.
+
+Temperatur, Wind und die optionale Bewölkungsdiagnose stammen auch im Hybridmodus aus GeoSphere Seamless. Der Vergleich untersucht damit den Einfluss der Strahlungsdaten. Open-Meteo kann unter `dwd_icon_d2` auch ICON-D2-RUC-Daten verwenden. Diese Anbieterauswahl wird gekennzeichnet; ein nicht gelieferter Modelllaufzeitpunkt wird nicht als bekannt ausgegeben. Ein 15-Minuten-API-Raster ist außerdem keine Garantie für unabhängige native Vorhersagen jeder Größe: DNI wird vom Anbieter aus direkter Strahlung und Sonnengeometrie abgeleitet. Quellen: [DWD-Modelle und Strahlungsparameter](https://open-meteo.com/en/docs/dwd-api).
+
+**GeoSphere-Referenzprognose parallel berechnen** aktiviert im Hybridmodus eine zweite Berechnung mit derselben Anlagenkonfiguration, demselben Horizont und identischem Ausgabezeitraum. Diese Option ist voreingestellt; sie hat im reinen GeoSphere-Modus keine Wirkung. Beide Varianten werden für den Vergleich **ohne automatische Kalibrierung** gespeichert. Die gewöhnlichen Prognosesensoren und das Energie-Dashboard verwenden dagegen weiterhin die aktive Prognose einschließlich ihrer gegebenenfalls gelernten Korrektur. Ein Wechsel des Wettermodus trennt die Kalibrierung von bisherigen Lerndaten; vorhandene Archive werden nicht gelöscht. Das Abschalten des Parallelvergleichs allein setzt die Kalibrierung nicht zurück.
+
+Bei aktivem Hybridmodus entstehen am Anlagengerät zusätzliche Sensoren:
+
+| Sensor | Bedeutung |
+|---|---|
+| Status Wettermodellvergleich | Aktiv, deaktiviert, wartend oder Rückfall auf GeoSphere |
+| Hybrid-Rohprognose heute | Unkalibrierte Modellprognose des vollständigen heutigen Tags |
+| GeoSphere-Rohprognose heute | Entsprechende reine GeoSphere-Prognose aus derselben Berechnung |
+| Rohprognosedifferenz heute | Hybrid minus GeoSphere, kWh; noch keine Bewertung anhand von Ist-Daten |
+| Hybrid-Rohabweichung gestern | Ist-Ertrag minus unkalibrierte Hybridprognose, kWh |
+| GeoSphere-Rohabweichung gestern | Derselbe Ist-Ertrag minus unkalibrierte GeoSphere-Prognose, kWh |
+| Verringerung absoluter Fehler gestern | Absoluter GeoSphere-Fehler minus absoluter Hybridfehler, kWh; positiv bedeutet eine Verbesserung |
+| Wettermodellvergleich Verlauf | Standardmäßig deaktiviert; Attribut `forecast` enthält beide Rohleistungsreihen in W mit identischen Intervallen |
+
+Für Tagesfehler müssen **Archivierung**, ein geeigneter **Ist-Sensor** und der **Parallelvergleich** aktiviert sein. Bewertet wird ein vollständiger Kalendertag aus einem bereits **vor Tagesbeginn** archivierten Prognoselauf. Nach Aktivierung tagsüber sind daher normalerweise erst die folgenden vollständig prognostizierten Tage vergleichbar. Die gleichen Messqualitätsregeln gelten für beide Varianten. Fehlen verlässliche Ist-Daten, bleiben beide Fehler unbekannt. Historische Vergleiche ohne aufgezeichnete Referenz werden nicht nachträglich rekonstruiert.
+
+Die Attribute der Tagesvergleichssensoren und des Tagesvergleich-Verlaufs enthalten `model_comparison`, unter anderem die beiden Tagesprognosen, Fehler und `icon_minutes`. Letzteres zeigt, wie viele Minuten des Tages tatsächlich ICON-Strahlungswerte nutzten. Ohne ICON-Anteil wird der Vergleich als `fallback` gekennzeichnet. Bei gleicher Wettergrundlage ist keine Aussage über einen Vorteil von ICON möglich.
+
+Mit zusätzlich aktivierter **Strahlungsdiagnose** wird auch die GeoSphere-Rohleistung für jede vergleichbare feste Viertelstunde aufgezeichnet. Zu den Diagnosewerten kommen `geosphere_raw_forecast_power_w`, `geosphere_raw_error_w` und `raw_absolute_error_improvement_w`. Die Gruppenauswertung für sichtbare, verdeckte und wechselnde Sonne enthält die MAE beider Rohprognosen über dieselben gültigen Intervalle (`geosphere_raw_mae_w`, `hybrid_raw_paired_mae_w`, `raw_mae_improvement_w`). Die Werte sind über den Diagnose-Download und den CSV-Export verfügbar.
+
+Der Diagnose-Download enthält die Modellvergleichsprognosen für bis zu 192 Intervalle je Variante sowie die Tagesauswertung. Im lokalen Archiv bleiben die vollständigen Prognosezeiträume innerhalb der gewählten Aufbewahrung erhalten. Quellen und tatsächliche 15-/60-Minuten-Strahlungsabschnitte stehen unter `weather.radiation_segments`. Die Parallelberechnung benötigt zusätzliche Rechenzeit und Archivspeicher. Die großen Zeitreihensensoren sollten bei Aktivierung vom Home-Assistant-Recorder ausgeschlossen werden.
+
 ## Energie-Dashboard
 
 PVPROG enthält die von Home Assistant automatisch erkannte Energie-Plattform. Sie liefert über `async_get_solar_forecast` eine stündliche Zeitreihe in Wh unter `wh_hours`. Der heutige Tagesverlauf und die weitere Prognose bis zum gewählten Ende werden ohne Überlappung verbunden; Intervalle über Stundengrenzen werden anteilig aufgeteilt. Die Zeitstempel sind in UTC und bleiben beim Sommerzeitwechsel eindeutig. Die Schnittstelle liefert auch die zusätzlichen Tage; welche davon sichtbar sind, bestimmt die jeweilige Ansicht des Energie-Dashboards.

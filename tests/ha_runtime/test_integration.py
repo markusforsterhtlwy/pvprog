@@ -92,12 +92,14 @@ async def test_real_flow_manager_creates_entry(hass, monkeypatch):
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
-async def test_real_platform_setup_reload_unload(hass, config, weather, monkeypatch):
+@pytest.mark.parametrize("weather_mode", ["geosphere", "icon_d2_hybrid"])
+async def test_real_platform_setup_reload_unload(hass, config, weather, monkeypatch, weather_mode):
     import pandas as pd
 
     from custom_components.pvprog._engine import forecast as engine
     from pvprog.engine import calculate_forecast
 
+    config = config.model_copy(update={"weather_mode": weather_mode})
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     weather.hourly.index += pd.Timestamp(now).floor("h") - pd.Timestamp("2026-06-21T00:00Z")
     weather = type(weather)(weather.hourly, now, weather.source)
