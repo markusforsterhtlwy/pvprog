@@ -150,6 +150,11 @@ async def test_real_platform_setup_reload_unload(hass, config, weather, monkeypa
         "sensor", "pvprog", f"{entry.entry_id}:plant:plant:forecast_power_w"
     )
     assert entity_id and hass.states.get(entity_id).state != "unavailable"
+    irradiance_id = registry.async_get_entity_id(
+        "sensor", "pvprog", f"{entry.entry_id}:plant:plant:weather_ghi"
+    )
+    assert irradiance_id
+    assert hass.states.get(irradiance_id).attributes["unit_of_measurement"] == "W/m²"
     comparison_id = registry.async_get_entity_id(
         "sensor", "pvprog", f"{entry.entry_id}:plant:plant:comparison_status"
     )

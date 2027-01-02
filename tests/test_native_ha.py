@@ -426,7 +426,7 @@ def test_setup_executor_sensor_rollups_and_unload(ha_api, config, forecast_data,
     assert coordinator.data_dir.name == entry.data["plant_id"]
     entities = []
     run(ha_api.sensor.async_setup_entry(ha_api.hass, entry, entities.extend))
-    assert len(entities) == 61  # two-day setting, comparisons and optional diagnostics
+    assert len(entities) == 66  # Includes five current-quarter forecast weather sensors.
     power = next(e for e in entities if e._attr_unique_id == "entry01:plant:plant:forecast_power_w")
     assert power.native_value == forecast_data["summary"]["forecast_power_w"]
     assert power.available and power._attr_state_class is None
@@ -490,7 +490,7 @@ def test_hybrid_options_sensor_comparison_archive_and_return_to_baseline(
     run(coordinator.async_config_entry_first_refresh())
     entities = []
     run(ha_api.sensor.async_setup_entry(ha_api.hass, entry, entities.extend))
-    assert len(entities) == 69
+    assert len(entities) == 74
     model = {e.entity_description.key: e for e in entities if "model_" in e.entity_description.key}
     assert model["model_comparison_status"].native_value == "active"
     assert model["model_hybrid_today_kwh"].native_value == raw["summary"]["energy_today_kwh"]
@@ -854,7 +854,7 @@ def test_weekly_sensor_creation_and_cleanup_when_shortening_horizon(ha_api, conf
     entry.runtime_data = ha_api.coordinator.PVProgCoordinator(ha_api.hass, entry)
     entities = []
     run(ha_api.sensor.async_setup_entry(ha_api.hass, entry, entities.extend))
-    assert len(entities) == 81
+    assert len(entities) == 86
     assert {
         e.entity_description.key for e in entities if "energy_day_" in e.entity_description.key
     } == {f"energy_day_{offset}_kwh" for offset in range(2, 7)}
@@ -1305,3 +1305,42 @@ def test_setup_and_forecast_do_not_wait_for_pending_archive_analysis(
         assert coordinator._stopping.is_set()
 
     run(scenario())
+
+
+def test_weather_sensors_and_download_work_without_strict_radiation_diagnostics(
+    ha_api, config, forecast_data
+):
+    entry = ha_api.Entry(settings(config))
+    coordinator = ha_api.coordinator.PVProgCoordinator(ha_api.hass, entry)
+    entry.runtime_data = coordinator
+    coordinator.data = deepcopy(forecast_data)
+    coordinator.last_update_success = True
+    now = datetime.now(timezone.utc)
+    left = now.replace(minute=now.minute // 15 * 15, second=0, microsecond=0)
+    row = {
+        "start": left.isoformat(),
+        "end": (left + timedelta(minutes=15)).isoformat(),
+        "ghi": 123.4,
+        "dni": 234.5,
+        "dhi": 45.6,
+        "cloud_cover": 88.0,
+        "weather_code": 3,
+        "weather_condition": "overcast",
+        "cloud_status": "complete",
+        "radiation_model": "dwd_icon_d2",
+        "radiation_resolution_minutes": 15,
+    }
+    coordinator.data["weather_inputs"]["intervals"] = [row]
+    for description in ha_api.sensor.WEATHER_DESCRIPTIONS:
+        sensor = ha_api.sensor.PVProgWeatherSensor(coordinator, description)
+        field = description.key.removeprefix("weather_")
+        assert sensor.available
+        assert sensor.native_value == row["weather_condition" if field == "condition" else field]
+        assert sensor.extra_state_attributes["weather_code"] == 3
+        assert sensor.extra_state_attributes["radiation_resolution_minutes"] == 15
+        assert sensor._attr_state_class is None
+    download = importlib.import_module("custom_components.pvprog.diagnostics")
+    data = run(download.async_get_config_entry_diagnostics(ha_api.hass, entry))
+    assert not data["diagnostic_mode_enabled"]
+    assert data["weather_inputs"]["intervals"][0]["ghi"] == 123.4
+    assert data["weather_inputs"]["provider_series"]["baseline_hourly"]["records"]

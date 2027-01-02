@@ -12,6 +12,8 @@ Das automatisch verwendete Asset heißt **`pvprog.zip`** und enthält unmittelba
 
 Die folgenden manuellen Installationsschritte bleiben als Alternative erhalten. Pakete und Nutzungsbedingungen sind in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) aufgeführt.
 
+**Update 0.11.0:** Speichert Wetter-Eingangsdaten mit jedem archivierten Prognoselauf: GHI/DNI/DHI im Viertelstundenraster, Bewölkung und Open-Meteo-WMO-Status mit Quellen- und Zeitangaben sowie validierten Originalreihen. Keine Aktivierung der umfangreichen Strahlungsdiagnose nötig. Fünf zusätzliche Sensoren zeigen das aktuelle Viertelstundenintervall. Diagnose-Download und `scripts/export-weather.py` ermöglichen die Auswertung ohne Ist-Sensoren. Update installieren und Home Assistant neu starten; unter **Archiv und Ist-Sensoren** die Archivierung aktiviert lassen.
+
 **Update 0.10.1:** Behebt eine sehr lange Initialisierung mit Strahlungsdiagnose nach einem Wettermodellwechsel. Historische Vergleiche laufen nach dem Laden der Integration im Hintergrund. Ein Kontextindex verhindert wiederholtes Entpacken unpassender Prognosen; ältere Archive werden bei Bedarf schrittweise indiziert. Die Strahlungsanalyse nutzt kurze Arbeitsabschnitte und setzt unvollständige Auswertungen fort. Diagnosewerte können deshalb nach dem Start zunächst warten. Konfiguration und archivierte Daten bleiben erhalten. Update installieren und Home Assistant vollständig neu starten.
 
 **Update 0.9.0:** Die maximale Zählerlücke und eine optionale Mindestabdeckung sind unter **Konfigurieren → Archiv und Ist-Sensoren** einstellbar. Den Integrationsordner ersetzen und Home Assistant vollständig neu starten. Bestehende Anlagen behalten 30 Minuten Lückentoleranz; die zusätzliche Prozentgrenze ist standardmäßig mit 0 deaktiviert. Nach einer Änderung im Anlagenmenü speichern. Die Qualitätsregeln werden mit der Konfiguration und den Tagesvergleichen archiviert.
@@ -88,6 +90,46 @@ GeoSphere Seamless bevorzugt C-LAEF im Nahbereich und ergänzt später ECMWF. Di
 
 **Ertrag heute** ist eine Ausnahme beim Zeitfenster: Die Berechnung umfasst lokale Mitternacht bis zur nächsten lokalen Mitternacht. Dazu werden auch Wetterdaten für die vergangenen Tagesstunden abgerufen und mit derselben Anlagen- und Horizontkonfiguration berechnet. An Sommerzeitwechseln sind das 23 beziehungsweise 25 Stunden. Der Wert entsteht vollständig aus dem Modell; die ausgewählten Ist-Sensoren werden nicht hineingemischt. Er aktualisiert sich bei jedem Lauf und ist keine vor Tagesbeginn festgehaltene Vorhersage. Der tägliche Prognosevergleich verwendet deshalb ausschließlich die ursprünglichen Zukunftsintervalle eines vor Tagesbeginn archivierten Laufs. Fehlen Wetterdaten für den vollständigen Berechnungszeitraum, wird keine verkürzte Tagesprognose als vollständiger Ertrag ausgegeben.
 
+## Viertelstunden-Wetterarchiv: GHI, DNI, DHI und Bewölkung
+
+Die Prognose zeichnet ihre Wetter-Eingangsdaten unabhängig von der optionalen, umfangreichen Strahlungsdiagnose auf. Unter **Konfigurieren → Archiv und Ist-Sensoren** die **Archivierung aktivieren**, damit jeder Prognoselauf einschließlich seiner Wetterdaten dauerhaft gespeichert wird. Ist-Sensoren und Strahlungsdiagnose sind dafür nicht erforderlich. Es gilt dieselbe Aufbewahrungsdauer wie für das Prognosearchiv.
+
+Jeder Lauf enthält unter `weather_inputs` eine Zeitreihe vollständiger UTC-Viertelstunden für den Berechnungszeitraum einschließlich der modellierten vergangenen Stunden des heutigen Tags:
+
+| Feld | Inhalt |
+|---|---|
+| `start`, `end` | Eindeutige UTC-Intervallgrenzen |
+| `ghi`, `dni`, `dhi` | Die in der Berechnung verwendete mittlere Einstrahlung in W/m² |
+| `radiation_model`, `radiation_resolution_minutes` | Tatsächliche Quelle: ICON-D2 mit 15 Minuten oder GeoSphere mit Stundenwerten |
+| `cloud_cover` | Gesamtbewölkung von Open-Meteo in Prozent |
+| `cloud_cover_low`, `cloud_cover_mid`, `cloud_cover_high` | Bewölkung der einzelnen Höhenlagen in Prozent, soweit geliefert |
+| `weather_code`, `weather_condition` | Open-Meteo-WMO-Code und lesbare Kategorie, zum Beispiel 0/`clear`, 1/`mainly_clear`, 2/`partly_cloudy`, 3/`overcast`, 45/`fog` |
+| `cloud_time` | Zeitpunkt des Bewölkungs-/Wetterwerts, am Intervallende |
+| `cloud_field_models`, `cloud_field_time_basis` | Modell und Zeitbezug für jedes einzelne Bewölkungs-/Wetterfeld |
+| `cloud_status` | Datenverfügbarkeit: `complete`, `partial` oder `missing` |
+
+**Unterschiedlicher Zeitbezug:** Ein Strahlungswert für 11:00–11:15 ist ein Mittelwert über diese Viertelstunde. Der zugeordnete Bewölkungsgrad ist ein Momentanwert um 11:15, kein Viertelstundenmittel. Der WMO-Code wird mit seinem Anbieter-Zeitstempel übernommen und niemals numerisch gemittelt: Wolken-/Nebelcodes beziehen sich auf den Zeitpunkt, Niederschlagscodes können das vorangegangene Intervall beschreiben. Er kann auch Nebel, Niederschlag oder Gewitter beschreiben; er ist keine zweite Messung des Bewölkungsgrads.
+
+Open-Meteo wird für Bewölkung und Wettercode direkt im 15-Minuten-API-Raster abgefragt. Im Hybridmodus werden verfügbare ICON-D2-Kontextwerte passend zur aktiven Strahlungsquelle bevorzugt; fehlende Felder kommen aus GeoSphere. Wo auch dort keine Viertelstundenwerte verfügbar sind, wird der Bewölkungsgrad aus Stunden-Momentanwerten interpoliert und ausdrücklich so gekennzeichnet. Bei WMO-Codes wird dann der vorherige Stundenwert übernommen. Nicht verfügbare Werte bleiben unbekannt und werden nicht als 0 % oder klarer Himmel gespeichert.
+
+Ein 15-Minuten-API-Raster garantiert keine native Viertelstundenauflösung des zugrunde liegenden Modells. Die API kann Stundenwerte interpolieren. Die eigentliche native Bewölkungsauflösung wird nicht als bekannt ausgegeben. Die ursprünglichen API-Zeitstempel und validierten Werte bleiben zusätzlich unter `weather_inputs.provider_series` erhalten: `baseline_hourly`, `icon_radiation_15`, `baseline_clouds_15` und `icon_clouds_15`. Ungültige oder fehlende Werte werden als `null` gekennzeichnet. `generated_at`, `fetched_at` und `icon_fetched_at` dokumentieren Prognose- und Abrufzeitpunkte.
+
+Die Wetterdaten sind archivierte **Modell-/Prognoseeingänge**, keine eigenen Wetterstationsmessungen. Sie verändern weder das physikalische PV-Modell noch die Kalibrierung. Ein gespeicherter Prognoselauf bleibt unverändert erhalten, auch wenn spätere Abrufe andere Wetterwerte liefern. Alte Läufe ohne dieses Datenfeld werden nicht nachträglich mit aktuellen Wetterdaten ergänzt.
+
+Am Anlagengerät zeigen die Sensoren **Prognose GHI**, **Prognose DNI**, **Prognose DHI**, **Prognose Bewölkungsgrad** und **Prognose Bewölkungs-/Wetterstatus** die Werte des aktuellen Viertelstundenintervalls. Ihre Attribute enthalten Zeitgrenzen, WMO-Code, Datenquelle und zeitliche Auflösung. Die Werte sind Vorhersagen ohne kumulierende Zustandsklasse.
+
+Über **PVPROG → ⋮ → Diagnose herunterladen** sind die aktuellen Viertelstundenwerte und ursprünglichen API-Reihen auch bei ausgeschalteter Strahlungsdiagnose zugänglich. Der Download enthält bis zu 800 Wetterintervalle; das reicht für den unterstützten Berechnungszeitraum. Das lokale Archiv behält alle Läufe innerhalb der gewählten Aufbewahrung.
+
+Für die vollständige Auswertung aller gespeicherten Läufe eine Kopie von `.storage/pvprog/<Anlagen-ID>/archive.sqlite3` verwenden:
+
+```powershell
+python scripts/export-weather.py archive.sqlite3 wetter.csv
+python scripts/export-weather.py archive.sqlite3 wetter-aktuell.csv --latest-only
+python scripts/export-weather.py archive.sqlite3 wetter.jsonl --format jsonl
+```
+
+Jede Exportzeile enthält Lauf-ID, Archiv-/Prognosezeit und Zielintervall. Mehrere Prognosen für dieselbe Viertelstunde bleiben dadurch unterscheidbar. Der Export benötigt weder Ist-Leistung noch bereits berechnete Diagnosevergleiche und liest die Datenbank ausschließlich lesend.
+
 ## Optional ICON-D2 und Wettermodellvergleich
 
 Unter **Konfigurieren → Prognoseeinstellungen → Wetterprognose** kannst du zwischen **GeoSphere Seamless (stündlich)** und **ICON-D2 (15 min) + GeoSphere Seamless** wählen. Anschließend in der Anlagenübersicht **Speichern** wählen. Bestehende Anlagen bleiben bei GeoSphere; das Update allein aktiviert ICON-D2 nicht.
@@ -96,7 +138,7 @@ Der Hybridmodus fragt GHI (`shortwave_radiation`), DNI (`direct_normal_irradianc
 
 Die Zusatzabfrage ist auf höchstens 48 Stunden ab dem aktuellen Viertelstundenraster begrenzt. Die tatsächlich verfügbare Reichweite kann kürzer sein. Fehlende, negative oder ungültige Komponenten führen für das gesamte betroffene Strahlungstripel zum Rückfall auf GeoSphere; die weiteren Tage kommen ebenfalls aus GeoSphere Seamless. Bei einem ICON-Abruffehler bleibt die vollständige GeoSphere-Prognose verfügbar und der Prognosestatus wird eingeschränkt. Es werden keine ICON-Werte über ihren gültigen Zeitraum hinaus fortgeschrieben. Die sieben Tage und die Energie-Schnittstelle bleiben nutzbar.
 
-Temperatur, Wind und die optionale Bewölkungsdiagnose stammen auch im Hybridmodus aus GeoSphere Seamless. Der Vergleich untersucht damit den Einfluss der Strahlungsdaten. Open-Meteo kann unter `dwd_icon_d2` auch ICON-D2-RUC-Daten verwenden. Diese Anbieterauswahl wird gekennzeichnet; ein nicht gelieferter Modelllaufzeitpunkt wird nicht als bekannt ausgegeben. Ein 15-Minuten-API-Raster ist außerdem keine Garantie für unabhängige native Vorhersagen jeder Größe: DNI wird vom Anbieter aus direkter Strahlung und Sonnengeometrie abgeleitet. Quellen: [DWD-Modelle und Strahlungsparameter](https://open-meteo.com/en/docs/dwd-api).
+Temperatur und Wind stammen auch im Hybridmodus aus GeoSphere Seamless. Der Leistungsvergleich untersucht damit den Einfluss der Strahlungsdaten. Bewölkung und WMO-Status werden separat aufgezeichnet; ihre Herkunft steht je Intervall im Wetterarchiv. Open-Meteo kann unter `dwd_icon_d2` auch ICON-D2-RUC-Daten verwenden. Diese Anbieterauswahl wird gekennzeichnet; ein nicht gelieferter Modelllaufzeitpunkt wird nicht als bekannt ausgegeben. Ein 15-Minuten-API-Raster ist außerdem keine Garantie für unabhängige native Vorhersagen jeder Größe: DNI wird vom Anbieter aus direkter Strahlung und Sonnengeometrie abgeleitet. Quellen: [DWD-Modelle und Strahlungsparameter](https://open-meteo.com/en/docs/dwd-api).
 
 **GeoSphere-Referenzprognose parallel berechnen** aktiviert im Hybridmodus eine zweite Berechnung mit derselben Anlagenkonfiguration, demselben Horizont und identischem Ausgabezeitraum. Diese Option ist voreingestellt; sie hat im reinen GeoSphere-Modus keine Wirkung. Beide Varianten werden für den Vergleich **ohne automatische Kalibrierung** gespeichert. Die gewöhnlichen Prognosesensoren und das Energie-Dashboard verwenden dagegen weiterhin die aktive Prognose einschließlich ihrer gegebenenfalls gelernten Korrektur. Ein Wechsel des Wettermodus trennt die Kalibrierung von bisherigen Lerndaten; vorhandene Archive werden nicht gelöscht. Das Abschalten des Parallelvergleichs allein setzt die Kalibrierung nicht zurück.
 

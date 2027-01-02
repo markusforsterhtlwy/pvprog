@@ -202,6 +202,22 @@ MODEL_DAILY_DESCRIPTIONS = tuple(
         "model_improvement_yesterday_kwh",
     )
 )
+WEATHER_DESCRIPTIONS = (
+    *(
+        SensorEntityDescription(
+            key=f"weather_{field}",
+            translation_key=f"weather_{field}",
+            native_unit_of_measurement="W/m²",
+        )
+        for field in ("ghi", "dni", "dhi")
+    ),
+    SensorEntityDescription(
+        key="weather_cloud_cover",
+        translation_key="weather_cloud_cover",
+        native_unit_of_measurement="%",
+    ),
+    SensorEntityDescription(key="weather_condition", translation_key="weather_condition"),
+)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -222,6 +238,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
     entities.extend(
         PVProgDiagnosticSensor(coordinator, description)
         for description in DIAGNOSTIC_MODE_DESCRIPTIONS
+    )
+    entities.extend(
+        PVProgWeatherSensor(coordinator, description) for description in WEATHER_DESCRIPTIONS
     )
     if coordinator.plant.weather_mode == "icon_d2_hybrid":
         entities.extend(
@@ -394,6 +413,38 @@ class PVProgComparisonSensor(PVProgSensor):
         if self.entity_description.key == "comparison_history":
             result["days"] = data["days"]
         return result
+
+
+class PVProgWeatherSensor(PVProgSensor):
+    """Forecast weather inputs for the current UTC quarter, never measured weather."""
+
+    def __init__(self, coordinator, description):
+        super().__init__(coordinator, "plant", "plant", coordinator.plant.site.name, description)
+
+    def _row(self):
+        now = datetime.now(timezone.utc)
+        for row in (self.coordinator.data or {}).get("weather_inputs", {}).get("intervals", []):
+            if datetime.fromisoformat(row["start"]) <= now < datetime.fromisoformat(row["end"]):
+                return row
+        return {}
+
+    @property
+    def native_value(self):
+        field = self.entity_description.key.removeprefix("weather_")
+        return self._row().get("weather_condition" if field == "condition" else field)
+
+    @property
+    def extra_state_attributes(self):
+        data = (self.coordinator.data or {}).get("weather_inputs", {})
+        return {
+            **self._row(),
+            "generated_at": data.get("generated_at"),
+            "fetched_at": data.get("fetched_at"),
+            "kind": data.get("kind"),
+            "cloud_time_basis": data.get("cloud_time_basis"),
+            "weather_code_time_basis": data.get("weather_code_time_basis"),
+            "native_cloud_resolution": data.get("native_cloud_resolution"),
+        }
 
 
 class PVProgModelSensor(PVProgSensor):

@@ -138,7 +138,7 @@ def calculate_forecast(
     if weather.model == HYBRID_MODEL:
         warnings.append(
             "ICON-D2-Strahlung: Viertelstundenmittel, soweit verfügbar; sonst GeoSphere. "
-            "Temperatur, Wind und Bewölkungsdiagnose bleiben aus GeoSphere Seamless."
+            "Temperatur und Wind bleiben aus GeoSphere Seamless; Bewölkung separat gekennzeichnet."
         )
         if weather.icon_status == "fallback":
             warnings.append("ICON-D2 nicht verfügbar; vollständiger Rückfall auf GeoSphere.")
@@ -396,6 +396,21 @@ def calculate_forecast(
         "intervals": intervals,
         "today_intervals": today_intervals,
     }
+    from .weather_archive import weather_inputs
+
+    result["weather_inputs"] = weather_inputs(weather, times, met, result["generated_at"])
+    cloud_models = sorted(
+        {
+            model
+            for row in result["weather_inputs"]["intervals"]
+            for model in row["cloud_field_models"].values()
+            if model is not None
+        }
+    )
+    result["weather"]["cloud_models"] = cloud_models
+    result["weather"]["cloud_model"] = (
+        cloud_models[0] if len(cloud_models) == 1 else "mixed" if cloud_models else None
+    )
     if diagnostics:
         from .diagnostics import radiation_intervals
 
@@ -411,6 +426,7 @@ def calculate_forecast(
             },
             intervals,
             weather.cloud_status,
+            weather_inputs=result["weather_inputs"],
         )
     return result
 

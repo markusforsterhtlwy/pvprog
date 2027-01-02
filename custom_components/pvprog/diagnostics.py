@@ -30,6 +30,11 @@ async def async_get_config_entry_diagnostics(hass, entry):
         "summary": deepcopy(coordinator.diagnostic_data),
         "comparisons": [],
     }
+    inputs = (coordinator.data or {}).get("weather_inputs")
+    if inputs:
+        result["weather_inputs"] = deepcopy(inputs)
+        result["weather_inputs"]["intervals"] = inputs["intervals"][:800]
+        result["weather_inputs"]["download_interval_limit"] = 800
     pair = (coordinator.data or {}).get("model_comparison")
     if pair:
         result["model_comparison"] = deepcopy(pair)

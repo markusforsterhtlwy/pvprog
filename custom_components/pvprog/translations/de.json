@@ -103,7 +103,7 @@
           "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
           "profile": "Voibos-Horizontprofil"
         },
-        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur, Wind und Bewölkung bleiben aus GeoSphere. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall im Archiv. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
       }
     },
     "error": {
@@ -223,7 +223,7 @@
           "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
           "profile": "Voibos-Horizontprofil"
         },
-        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur, Wind und Bewölkung bleiben aus GeoSphere. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall im Archiv. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
       }
     },
     "error": {
@@ -277,6 +277,21 @@
   },
   "entity": {
     "sensor": {
+      "weather_ghi": {
+        "name": "Prognose GHI"
+      },
+      "weather_dni": {
+        "name": "Prognose DNI"
+      },
+      "weather_dhi": {
+        "name": "Prognose DHI"
+      },
+      "weather_cloud_cover": {
+        "name": "Prognose Bewölkungsgrad"
+      },
+      "weather_condition": {
+        "name": "Prognose Bewölkungs-/Wetterstatus"
+      },
       "model_comparison_status": {
         "name": "Status Wettermodellvergleich",
         "state": {

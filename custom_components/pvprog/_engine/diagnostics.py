@@ -48,12 +48,13 @@ def plant_regime(states):
     return "mixed"
 
 
-def radiation_intervals(times, met, details, intervals, cloud_status):
+def radiation_intervals(times, met, details, intervals, cloud_status, *, weather_inputs=None):
     import numpy as np
 
     from .weather import CLOUD_VARIABLES
 
     rows = []
+    recorded_weather = {row["end"]: row for row in (weather_inputs or {}).get("intervals", [])}
     # Minute centres must cover all 15 minutes; omit incomplete edge quarters.
     left = (times[0] - timedelta(seconds=30)).ceil("15min")
     limit = times[-1] + timedelta(seconds=30)
@@ -106,6 +107,14 @@ def radiation_intervals(times, met, details, intervals, cloud_status):
             values = met.loc[section, field].to_numpy() if field in met else np.array([np.nan])
             weather[field] = round(float(values.mean()), 6) if np.isfinite(values).all() else None
         start, end = left.to_pydatetime(), right.to_pydatetime()
+        if end.isoformat() in recorded_weather:
+            weather.update(
+                {
+                    key: value
+                    for key, value in recorded_weather[end.isoformat()].items()
+                    if key not in ("start", "end")
+                }
+            )
         raw_power = mean_power(intervals, start, end)
         rows.append(
             {
@@ -127,7 +136,7 @@ def radiation_intervals(times, met, details, intervals, cloud_status):
         "irradiance_unit": "W/m²",
         "cloud_unit": "%",
         "cloud_status": cloud_status,
-        "cloud_time_basis": "linear_interpolation_of_hourly_instants",
+        "cloud_time_basis": "recorded_API_instant_at_interval_end_with_explicit_fallbacks",
         "power_time_basis": "rebinned_published_15_minute_mean_power",
         "intervals": rows,
     }

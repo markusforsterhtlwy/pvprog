@@ -103,7 +103,7 @@
           "retry_hours": "Retry interval after a horizon error (hours)",
           "profile": "Voibos horizon profile"
         },
-        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature, wind and cloud context stay from GeoSphere. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
       }
     },
     "error": {
@@ -223,7 +223,7 @@
           "retry_hours": "Retry interval after a horizon error (hours)",
           "profile": "Voibos horizon profile"
         },
-        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature, wind and cloud context stay from GeoSphere. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
       }
     },
     "error": {
@@ -277,6 +277,21 @@
   },
   "entity": {
     "sensor": {
+      "weather_ghi": {
+        "name": "Forecast GHI"
+      },
+      "weather_dni": {
+        "name": "Forecast DNI"
+      },
+      "weather_dhi": {
+        "name": "Forecast DHI"
+      },
+      "weather_cloud_cover": {
+        "name": "Forecast cloud cover"
+      },
+      "weather_condition": {
+        "name": "Forecast cloud and weather condition"
+      },
       "model_comparison_status": {
         "name": "Weather model comparison status",
         "state": {

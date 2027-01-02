@@ -194,6 +194,14 @@ ERRORS = {
     ),
 }
 SENSORS = {
+    "weather_ghi": ("Forecast GHI", "Prognose GHI"),
+    "weather_dni": ("Forecast DNI", "Prognose DNI"),
+    "weather_dhi": ("Forecast DHI", "Prognose DHI"),
+    "weather_cloud_cover": ("Forecast cloud cover", "Prognose Bewölkungsgrad"),
+    "weather_condition": (
+        "Forecast cloud and weather condition",
+        "Prognose Bewölkungs-/Wetterstatus",
+    ),
     "model_comparison_status": ("Weather model comparison status", "Status Wettermodellvergleich"),
     "model_hybrid_today_kwh": ("Hybrid raw yield today", "Hybrid-Rohprognose heute"),
     "model_geosphere_today_kwh": ("GeoSphere raw yield today", "GeoSphere-Rohprognose heute"),
@@ -338,12 +346,14 @@ def build():
         )
         steps["settings"]["description"] = (
             "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. "
-            "Temperature, wind and cloud context stay from GeoSphere. Parallel comparison "
+            "Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. "
+            "Parallel comparison "
             "uses raw forecasts without calibration and additional calculation/storage. "
             "Save in the overview. "
             if index == 0
             else "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. "
-            "Temperatur, Wind und Bewölkung bleiben aus GeoSphere. Parallelvergleich mit "
+            "Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall "
+            "im Archiv. Parallelvergleich mit "
             "Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. "
             "In der Übersicht speichern. "
         ) + (

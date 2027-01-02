@@ -22,6 +22,7 @@ ENGINE_FILES = (
     "storage.py",
     "voibos.py",
     "weather.py",
+    "weather_archive.py",
 )
 NOTICE_FILES = ("LICENSE", "THIRD_PARTY_NOTICES.md")
 

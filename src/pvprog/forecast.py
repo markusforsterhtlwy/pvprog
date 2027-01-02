@@ -15,10 +15,14 @@ def build_forecast(config: Config, data_dir: Path, *, diagnostics=False) -> dict
     site = config.site
     if "site_ground_elevation_m" in metadata:
         site = site.model_copy(update={"elevation_m": metadata["site_ground_elevation_m"]})
-    weather = fetch_weather(site, forecast_days=config.forecast_days, diagnostics=diagnostics)
+    weather = fetch_weather(
+        site, forecast_days=config.forecast_days, diagnostics=diagnostics, record_weather=True
+    )
     baseline_weather = weather
     if config.weather_mode == "icon_d2_hybrid":
-        weather = fetch_icon_weather(weather, site, forecast_days=config.forecast_days)
+        weather = fetch_icon_weather(
+            weather, site, forecast_days=config.forecast_days, record_weather=True
+        )
     start = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     generated_at = datetime.now(timezone.utc)
     result = calculate_forecast(
