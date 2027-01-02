@@ -3,33 +3,33 @@
   "config": {
     "step": {
       "radiation_calibration": {
-        "title": "Site calibration",
+        "title": "Calibration parameters per weather model",
         "data": {
-          "radiation_enabled": "Enable site calibration",
-          "radiation_model": "Radiation model"
+          "radiation_enabled": "Enable site parameters",
+          "radiation_model": "Weather model"
         },
         "description": "Parameters belong to this plant and radiation model. ICON gaps and the fallback automatically use GeoSphere's parameters. Analysed reference values are offered only for the matching location and plant. Save in the overview."
       },
       "radiation_parameters": {
-        "title": "Radiation factors",
+        "title": "Direct and diffuse factors",
         "data": {
           "beam_gain": "Direct radiation factor",
-          "diffuse_gain_diffuse_rich": "Diffuse factor in diffuse weather"
+          "diffuse_gain_diffuse_rich": "Diffuse factor"
         },
-        "description": "{model}: direct and diffuse factors before the inverter. The diffuse factor is blended in with increasing DHI/GHI. Next, configure each area's release delay."
+        "description": "{model}: direct factor and diffuse factor before the inverter. The diffuse factor is blended in with increasing DHI/GHI. Next, configure the release delay per string."
       },
       "radiation_arrays": {
-        "title": "Shadow release per module area",
+        "title": "Release delays per string",
         "data": {
           "action": "Action",
-          "selected": "Select item"
+          "selected": "Select string / module area"
         },
-        "description": "{model}: edit each module area, then return to the overview to save."
+        "description": "{model}: select each string to edit its release delay, then save in the overview."
       },
       "radiation_delay": {
-        "title": "Shadow release delay",
+        "title": "Release delay",
         "data": {
-          "release_minutes": "Release delay after shadow ends (minutes)"
+          "release_minutes": "Release delay (minutes)"
         },
         "description": "{model} · {array}: continuous sunlight required after the geometric shadow ends. A radiation model switch does not restart this delay."
       },
@@ -41,14 +41,14 @@
         "description": "Optional, off by default. Archives irradiance components, cloud cover and calculated sun visibility per module area. Requires an enabled archive; select measured PV power for quarter-hour comparisons. Uses additional storage. Save in the overview."
       },
       "calibration": {
-        "title": "Automatic calibration",
+        "title": "Automatic AC correction",
         "data": {
-          "enabled": "Enable automatic calibration",
+          "enabled": "Enable automatic AC correction",
           "window_days": "Training window (days)",
           "min_days": "Minimum complete days",
           "restart_learning": "Restart learning on save"
         },
-        "description": "Learn a plant-wide correction from complete archived days. Default: 7 days within 30 days, bounded to 0.70–1.30. Until enough data exists the factor is 1. Restarting excludes earlier days without deleting the archive. Save in the overview."
+        "description": "Learn an additional plant-wide AC correction after the inverter from complete archived days. Default: 7 days within 30 days, bounded to 0.70–1.30. Until enough data exists the factor is 1. Restarting excludes earlier days without deleting the archive. Save in the overview."
       },
       "recording": {
         "title": "Archive and actual sensors",
@@ -154,33 +154,33 @@
   "options": {
     "step": {
       "radiation_calibration": {
-        "title": "Site calibration",
+        "title": "Calibration parameters per weather model",
         "data": {
-          "radiation_enabled": "Enable site calibration",
-          "radiation_model": "Radiation model"
+          "radiation_enabled": "Enable site parameters",
+          "radiation_model": "Weather model"
         },
         "description": "Parameters belong to this plant and radiation model. ICON gaps and the fallback automatically use GeoSphere's parameters. Analysed reference values are offered only for the matching location and plant. Save in the overview."
       },
       "radiation_parameters": {
-        "title": "Radiation factors",
+        "title": "Direct and diffuse factors",
         "data": {
           "beam_gain": "Direct radiation factor",
-          "diffuse_gain_diffuse_rich": "Diffuse factor in diffuse weather"
+          "diffuse_gain_diffuse_rich": "Diffuse factor"
         },
-        "description": "{model}: direct and diffuse factors before the inverter. The diffuse factor is blended in with increasing DHI/GHI. Next, configure each area's release delay."
+        "description": "{model}: direct factor and diffuse factor before the inverter. The diffuse factor is blended in with increasing DHI/GHI. Next, configure the release delay per string."
       },
       "radiation_arrays": {
-        "title": "Shadow release per module area",
+        "title": "Release delays per string",
         "data": {
           "action": "Action",
-          "selected": "Select item"
+          "selected": "Select string / module area"
         },
-        "description": "{model}: edit each module area, then return to the overview to save."
+        "description": "{model}: select each string to edit its release delay, then save in the overview."
       },
       "radiation_delay": {
-        "title": "Shadow release delay",
+        "title": "Release delay",
         "data": {
-          "release_minutes": "Release delay after shadow ends (minutes)"
+          "release_minutes": "Release delay (minutes)"
         },
         "description": "{model} · {array}: continuous sunlight required after the geometric shadow ends. A radiation model switch does not restart this delay."
       },
@@ -192,14 +192,14 @@
         "description": "Optional, off by default. Archives irradiance components, cloud cover and calculated sun visibility per module area. Requires an enabled archive; select measured PV power for quarter-hour comparisons. Uses additional storage. Save in the overview."
       },
       "calibration": {
-        "title": "Automatic calibration",
+        "title": "Automatic AC correction",
         "data": {
-          "enabled": "Enable automatic calibration",
+          "enabled": "Enable automatic AC correction",
           "window_days": "Training window (days)",
           "min_days": "Minimum complete days",
           "restart_learning": "Restart learning on save"
         },
-        "description": "Learn a plant-wide correction from complete archived days. Default: 7 days within 30 days, bounded to 0.70–1.30. Until enough data exists the factor is 1. Restarting excludes earlier days without deleting the archive. Save in the overview."
+        "description": "Learn an additional plant-wide AC correction after the inverter from complete archived days. Default: 7 days within 30 days, bounded to 0.70–1.30. Until enough data exists the factor is 1. Restarting excludes earlier days without deleting the archive. Save in the overview."
       },
       "recording": {
         "title": "Archive and actual sensors",
@@ -322,8 +322,8 @@
         "arrays": "Module areas",
         "settings": "Forecast settings",
         "recording": "Archive and actual sensors",
-        "calibration": "Automatic calibration",
-        "radiation_calibration": "Site calibration per weather model",
+        "calibration": "Automatic AC correction",
+        "radiation_calibration": "Calibration parameters per weather model",
         "diagnostics": "Radiation diagnostics",
         "finish": "Save"
       }

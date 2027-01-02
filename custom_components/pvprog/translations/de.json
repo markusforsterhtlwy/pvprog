@@ -3,33 +3,33 @@
   "config": {
     "step": {
       "radiation_calibration": {
-        "title": "Standortkalibrierung",
+        "title": "Kalibrierparameter je Wettermodell",
         "data": {
-          "radiation_enabled": "Standortkalibrierung aktivieren",
-          "radiation_model": "Strahlungsmodell"
+          "radiation_enabled": "Standortparameter aktivieren",
+          "radiation_model": "Wettermodell"
         },
         "description": "Werte gelten für diese Anlage und das gewählte Strahlungsmodell. ICON-Lücken und Fallback verwenden automatisch die GeoSphere-Werte. Analysewerte sind nur am passenden Standort mit passender Anlage vorbelegt. In der Übersicht speichern."
       },
       "radiation_parameters": {
-        "title": "Strahlungsfaktoren",
+        "title": "Direktfaktor und Diffusfaktor",
         "data": {
           "beam_gain": "Direktfaktor",
-          "diffuse_gain_diffuse_rich": "Diffusfaktor bei diffusem Wetter"
+          "diffuse_gain_diffuse_rich": "Diffusfaktor"
         },
-        "description": "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird mit zunehmendem DHI/GHI eingeblendet. Danach die Verzögerung je Modulfläche bearbeiten."
+        "description": "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird mit zunehmendem DHI/GHI eingeblendet. Danach die Freigabeverzögerung je Strang bearbeiten."
       },
       "radiation_arrays": {
-        "title": "Schattenfreigabe je Modulfläche",
+        "title": "Freigabeverzögerungen je Strang",
         "data": {
           "action": "Aktion",
-          "selected": "Eintrag auswählen"
+          "selected": "Strang / Modulfläche auswählen"
         },
-        "description": "{model}: Modulflächen nacheinander bearbeiten und anschließend in der Übersicht speichern."
+        "description": "{model}: Jeden Strang auswählen und seine Freigabeverzögerung bearbeiten. Anschließend in der Übersicht speichern."
       },
       "radiation_delay": {
-        "title": "Schattenfreigabeverzögerung",
+        "title": "Freigabeverzögerung",
         "data": {
-          "release_minutes": "Freigabeverzögerung nach Schattenende (Minuten)"
+          "release_minutes": "Freigabeverzögerung (Minuten)"
         },
         "description": "{model} · {array}: erforderliche durchgehende Sonnensichtbarkeit nach dem geometrischen Schattenende. Ein Wettermodellwechsel startet die Verzögerung nicht neu."
       },
@@ -41,14 +41,14 @@
         "description": "Optional, standardmäßig aus. Archiviert Strahlungsanteile, Bewölkung und berechnete Sonnensichtbarkeit je Modulfläche. Archiv aktivieren und für Viertelstundenvergleiche die gemessene PV-Leistung auswählen. Benötigt zusätzlichen Speicher. Anschließend in der Übersicht speichern."
       },
       "calibration": {
-        "title": "Automatische Kalibrierung",
+        "title": "Automatische AC-Korrektur",
         "data": {
-          "enabled": "Automatische Kalibrierung aktivieren",
+          "enabled": "Automatische AC-Korrektur aktivieren",
           "window_days": "Lernzeitraum (Tage)",
           "min_days": "Mindestanzahl vollständiger Tage",
           "restart_learning": "Lernen beim Speichern neu beginnen"
         },
-        "description": "Anlagenweite Korrektur aus vollständigen archivierten Tagen. Standard: 7 Tage innerhalb von 30 Tagen, Faktor begrenzt auf 0,70–1,30. Bis genügend Daten vorliegen, gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. Anschließend in der Übersicht speichern."
+        "description": "Zusätzliche anlagenweite AC-Korrektur nach dem Wechselrichter aus vollständigen archivierten Tagen. Standard: 7 Tage innerhalb von 30 Tagen, Faktor begrenzt auf 0,70–1,30. Bis genügend Daten vorliegen, gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. Anschließend in der Übersicht speichern."
       },
       "recording": {
         "title": "Archiv und Ist-Sensoren",
@@ -154,33 +154,33 @@
   "options": {
     "step": {
       "radiation_calibration": {
-        "title": "Standortkalibrierung",
+        "title": "Kalibrierparameter je Wettermodell",
         "data": {
-          "radiation_enabled": "Standortkalibrierung aktivieren",
-          "radiation_model": "Strahlungsmodell"
+          "radiation_enabled": "Standortparameter aktivieren",
+          "radiation_model": "Wettermodell"
         },
         "description": "Werte gelten für diese Anlage und das gewählte Strahlungsmodell. ICON-Lücken und Fallback verwenden automatisch die GeoSphere-Werte. Analysewerte sind nur am passenden Standort mit passender Anlage vorbelegt. In der Übersicht speichern."
       },
       "radiation_parameters": {
-        "title": "Strahlungsfaktoren",
+        "title": "Direktfaktor und Diffusfaktor",
         "data": {
           "beam_gain": "Direktfaktor",
-          "diffuse_gain_diffuse_rich": "Diffusfaktor bei diffusem Wetter"
+          "diffuse_gain_diffuse_rich": "Diffusfaktor"
         },
-        "description": "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird mit zunehmendem DHI/GHI eingeblendet. Danach die Verzögerung je Modulfläche bearbeiten."
+        "description": "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird mit zunehmendem DHI/GHI eingeblendet. Danach die Freigabeverzögerung je Strang bearbeiten."
       },
       "radiation_arrays": {
-        "title": "Schattenfreigabe je Modulfläche",
+        "title": "Freigabeverzögerungen je Strang",
         "data": {
           "action": "Aktion",
-          "selected": "Eintrag auswählen"
+          "selected": "Strang / Modulfläche auswählen"
         },
-        "description": "{model}: Modulflächen nacheinander bearbeiten und anschließend in der Übersicht speichern."
+        "description": "{model}: Jeden Strang auswählen und seine Freigabeverzögerung bearbeiten. Anschließend in der Übersicht speichern."
       },
       "radiation_delay": {
-        "title": "Schattenfreigabeverzögerung",
+        "title": "Freigabeverzögerung",
         "data": {
-          "release_minutes": "Freigabeverzögerung nach Schattenende (Minuten)"
+          "release_minutes": "Freigabeverzögerung (Minuten)"
         },
         "description": "{model} · {array}: erforderliche durchgehende Sonnensichtbarkeit nach dem geometrischen Schattenende. Ein Wettermodellwechsel startet die Verzögerung nicht neu."
       },
@@ -192,14 +192,14 @@
         "description": "Optional, standardmäßig aus. Archiviert Strahlungsanteile, Bewölkung und berechnete Sonnensichtbarkeit je Modulfläche. Archiv aktivieren und für Viertelstundenvergleiche die gemessene PV-Leistung auswählen. Benötigt zusätzlichen Speicher. Anschließend in der Übersicht speichern."
       },
       "calibration": {
-        "title": "Automatische Kalibrierung",
+        "title": "Automatische AC-Korrektur",
         "data": {
-          "enabled": "Automatische Kalibrierung aktivieren",
+          "enabled": "Automatische AC-Korrektur aktivieren",
           "window_days": "Lernzeitraum (Tage)",
           "min_days": "Mindestanzahl vollständiger Tage",
           "restart_learning": "Lernen beim Speichern neu beginnen"
         },
-        "description": "Anlagenweite Korrektur aus vollständigen archivierten Tagen. Standard: 7 Tage innerhalb von 30 Tagen, Faktor begrenzt auf 0,70–1,30. Bis genügend Daten vorliegen, gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. Anschließend in der Übersicht speichern."
+        "description": "Zusätzliche anlagenweite AC-Korrektur nach dem Wechselrichter aus vollständigen archivierten Tagen. Standard: 7 Tage innerhalb von 30 Tagen, Faktor begrenzt auf 0,70–1,30. Bis genügend Daten vorliegen, gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. Anschließend in der Übersicht speichern."
       },
       "recording": {
         "title": "Archiv und Ist-Sensoren",
@@ -322,8 +322,8 @@
         "arrays": "Modulflächen",
         "settings": "Prognoseeinstellungen",
         "recording": "Archiv und Ist-Sensoren",
-        "calibration": "Automatische Kalibrierung",
-        "radiation_calibration": "Standortkalibrierung je Wettermodell",
+        "calibration": "Automatische AC-Korrektur",
+        "radiation_calibration": "Kalibrierparameter je Wettermodell",
         "diagnostics": "Strahlungsdiagnose",
         "finish": "Speichern"
       }

@@ -259,13 +259,13 @@ Für erste Ergebnisse muss vor einem Tagesbeginn eine vollständige Prognose arc
 
 Ein bereits geladener Tagesvergleich bleibt bei einem aktuellen Wetterabruf-Fehler verfügbar. Unmittelbar nach Mitternacht wird kein älteres Tagesergebnis als „gestern“ angezeigt. Der optionale Verlaufssensor kann in den Entitätseinstellungen aktiviert werden; für langfristige Diagramme lassen sich auch die täglichen Abweichungssensoren im Home-Assistant-Recorder aufzeichnen.
 
-## Standortkalibrierung je Wettermodell
+## Kalibrierparameter je Wettermodell
 
-Ab Version 0.12.0 lassen sich unter **Konfigurieren → Standortkalibrierung je Wettermodell** physikalische Korrekturen pro Anlage speichern. Sie benötigen keine Ist-Sensoren und kein aktiviertes Archiv. Ein Home-Assistant-Konfigurationseintrag gehört zu einem Standort; seine Werte werden nicht auf andere Anlagen übertragen.
+Ab Version 0.12.0 lassen sich physikalische Korrekturen pro Anlage speichern. Ab 0.12.1 heißt der Menüpunkt **Konfigurieren → Kalibrierparameter je Wettermodell**. Die Parameter benötigen keine Ist-Sensoren und kein aktiviertes Archiv. Ein Home-Assistant-Konfigurationseintrag gehört zu einem Standort; seine Werte werden nicht auf andere Anlagen übertragen.
 
-1. Standortkalibrierung aktivieren und **ICON-D2** oder **GeoSphere Seamless / Fallback** wählen.
-2. Direktfaktor und Diffusfaktor bearbeiten.
-3. Modulflächen nacheinander auswählen und ihre Freigabeverzögerung nach dem geometrischen Schattenende in Minuten eingeben.
+1. **Standortparameter aktivieren** und unter **Wettermodell** entweder **ICON-D2** oder **GeoSphere Seamless / Fallback** wählen.
+2. Unter **Direktfaktor und Diffusfaktor** die beiden Faktoren bearbeiten.
+3. Unter **Freigabeverzögerungen je Strang** die Stränge nacheinander auswählen und ihre **Freigabeverzögerung (Minuten)** nach dem geometrischen Schattenende eingeben. Bei der analysierten Anlage sind dies die Verzögerungen für MPP1 (7,4 kWp) und MPP2 (4,44 kWp).
 4. Zur Übersicht zurückkehren, gegebenenfalls das andere Wettermodell bearbeiten und abschließend **Speichern** wählen.
 
 Bei zwei Modulflächen sind dies vier Parameter je Wettermodell: zwei gemeinsame Strahlungsfaktoren und zwei Verzögerungen. Bei weiteren Flächen bekommt jede eine eigene Verzögerung. Ohne Profil gilt Faktor 1 und Verzögerung 0. Andere Standorte beginnen deaktiviert und neutral. Für die analysierte Referenzanlage werden die folgenden Werte nur dann angeboten, wenn Standort und physikalische Anlagenkonfiguration übereinstimmen; Namen und interne IDs dürfen abweichen. Die Werte werden erst durch Speichern übernommen, nicht automatisch beim Update aktiviert.
@@ -273,7 +273,7 @@ Bei zwei Modulflächen sind dies vier Parameter je Wettermodell: zwei gemeinsame
 | Parameter | ICON-D2 | GeoSphere / Fallback |
 |---|---:|---:|
 | Direktfaktor | 1,057730 | 1,010268 |
-| Diffusfaktor bei diffusem Wetter | 0,884272 | 0,682374 |
+| Diffusfaktor | 0,884272 | 0,682374 |
 | Freigabeverzögerung 7,4-kWp-Fläche | 29,4815 min | 29,2363 min |
 | Freigabeverzögerung 4,44-kWp-Fläche | 15,3937 min | 15,2256 min |
 
@@ -307,7 +307,9 @@ Im Standalone-Betrieb stehen die Werte in der Anlagenkonfiguration, beispielswei
 
 Die Flächen-IDs müssen zu `arrays` dieser Anlage passen. Die Einstellungen gelten für deren Standort; für einen weiteren Standort wird eine eigene Konfiguration angelegt.
 
-## Automatische Kalibrierung
+<a id="automatische-kalibrierung"></a>
+
+## Automatische AC-Korrektur
 
 Die Kalibrierung ist ab Version 0.7.0 standardmäßig aktiviert, auch für vorhandene Einträge. Sie schätzt eine systematische Abweichung der **Gesamtanlage** aus vergangenen, vollständig ausgewerteten Tagen. Ein Faktor größer als 1 erhöht die Prognose, ein Faktor kleiner als 1 senkt sie. Die aktuellen Ist-Messwerte werden nicht direkt in heutige Prognoseintervalle eingesetzt.
 

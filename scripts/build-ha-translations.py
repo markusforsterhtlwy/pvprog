@@ -6,16 +6,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pvprog"
 
 FIELDS = {
-    "radiation_enabled": ("Enable site calibration", "Standortkalibrierung aktivieren"),
-    "radiation_model": ("Radiation model", "Strahlungsmodell"),
+    "radiation_enabled": ("Enable site parameters", "Standortparameter aktivieren"),
+    "radiation_model": ("Weather model", "Wettermodell"),
     "beam_gain": ("Direct radiation factor", "Direktfaktor"),
     "diffuse_gain_diffuse_rich": (
-        "Diffuse factor in diffuse weather",
-        "Diffusfaktor bei diffusem Wetter",
+        "Diffuse factor",
+        "Diffusfaktor",
     ),
     "release_minutes": (
-        "Release delay after shadow ends (minutes)",
-        "Freigabeverzögerung nach Schattenende (Minuten)",
+        "Release delay (minutes)",
+        "Freigabeverzögerung (Minuten)",
     ),
     "weather_mode": ("Weather forecast", "Wetterprognose"),
     "compare_weather_models": (
@@ -34,7 +34,7 @@ FIELDS = {
         "Archive radiation and visibility diagnostics",
         "Strahlungs- und Sichtbarkeitsdiagnose archivieren",
     ),
-    "enabled": ("Enable automatic calibration", "Automatische Kalibrierung aktivieren"),
+    "enabled": ("Enable automatic AC correction", "Automatische AC-Korrektur aktivieren"),
     "window_days": ("Training window (days)", "Lernzeitraum (Tage)"),
     "min_days": ("Minimum complete days", "Mindestanzahl vollständiger Tage"),
     "restart_learning": ("Restart learning on save", "Lernen beim Speichern neu beginnen"),
@@ -86,25 +86,25 @@ FIELDS = {
 }
 STEPS = {
     "radiation_calibration": (
-        "Site calibration",
-        "Standortkalibrierung",
+        "Calibration parameters per weather model",
+        "Kalibrierparameter je Wettermodell",
         ["radiation_enabled", "radiation_model"],
     ),
     "radiation_parameters": (
-        "Radiation factors",
-        "Strahlungsfaktoren",
+        "Direct and diffuse factors",
+        "Direktfaktor und Diffusfaktor",
         ["beam_gain", "diffuse_gain_diffuse_rich"],
     ),
     "radiation_arrays": (
-        "Shadow release per module area",
-        "Schattenfreigabe je Modulfläche",
+        "Release delays per string",
+        "Freigabeverzögerungen je Strang",
         ["action", "selected"],
     ),
-    "radiation_delay": ("Shadow release delay", "Schattenfreigabeverzögerung", ["release_minutes"]),
+    "radiation_delay": ("Release delay", "Freigabeverzögerung", ["release_minutes"]),
     "diagnostics": ("Radiation diagnostics", "Strahlungsdiagnose", ["diagnostics_enabled"]),
     "calibration": (
-        "Automatic calibration",
-        "Automatische Kalibrierung",
+        "Automatic AC correction",
+        "Automatische AC-Korrektur",
         ["enabled", "window_days", "min_days", "restart_learning"],
     ),
     "recording": (
@@ -351,11 +351,13 @@ def build():
             "Mindestabdeckung gilt ohne Überbrückungen; ungeklärte Energie bleibt ausgeschlossen."
         )
         steps["calibration"]["description"] = (
-            "Learn a plant-wide correction from complete archived days. Default: 7 days within "
+            "Learn an additional plant-wide AC correction after the inverter from complete "
+            "archived days. Default: 7 days within "
             "30 days, bounded to 0.70–1.30. Until enough data exists the factor is 1. "
             "Restarting excludes earlier days without deleting the archive. Save in the overview."
             if index == 0
-            else "Anlagenweite Korrektur aus vollständigen archivierten Tagen. Standard: 7 Tage "
+            else "Zusätzliche anlagenweite AC-Korrektur nach dem Wechselrichter aus vollständigen "
+            "archivierten Tagen. Standard: 7 Tage "
             "innerhalb von 30 Tagen, Faktor begrenzt auf 0,70–1,30. Bis genügend Daten vorliegen, "
             "gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. "
             "Anschließend in der Übersicht speichern."
@@ -370,18 +372,21 @@ def build():
             "passenden Standort mit passender Anlage vorbelegt. In der Übersicht speichern."
         )
         steps["radiation_parameters"]["description"] = (
-            "{model}: direct and diffuse factors before the inverter. The diffuse factor is "
-            "blended in with increasing DHI/GHI. Next, configure each area's release delay."
+            "{model}: direct factor and diffuse factor before the inverter. The diffuse factor "
+            "is blended in with increasing DHI/GHI. Next, configure the release delay per string."
             if index == 0
             else "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird "
-            "mit zunehmendem DHI/GHI eingeblendet. Danach die Verzögerung "
-            "je Modulfläche bearbeiten."
+            "mit zunehmendem DHI/GHI eingeblendet. Danach die Freigabeverzögerung "
+            "je Strang bearbeiten."
         )
         steps["radiation_arrays"]["description"] = (
-            "{model}: edit each module area, then return to the overview to save."
+            "{model}: select each string to edit its release delay, then save in the overview."
             if index == 0
-            else "{model}: Modulflächen nacheinander bearbeiten und anschließend "
-            "in der Übersicht speichern."
+            else "{model}: Jeden Strang auswählen und seine Freigabeverzögerung bearbeiten. "
+            "Anschließend in der Übersicht speichern."
+        )
+        steps["radiation_arrays"]["data"]["selected"] = (
+            "Select string / module area" if index == 0 else "Strang / Modulfläche auswählen"
         )
         steps["radiation_delay"]["description"] = (
             "{model} · {array}: continuous sunlight required after the geometric shadow ends. "
@@ -512,10 +517,10 @@ def build():
                             "arrays": ("Module areas", "Modulflächen"),
                             "settings": ("Forecast settings", "Prognoseeinstellungen"),
                             "recording": ("Archive and actual sensors", "Archiv und Ist-Sensoren"),
-                            "calibration": ("Automatic calibration", "Automatische Kalibrierung"),
+                            "calibration": ("Automatic AC correction", "Automatische AC-Korrektur"),
                             "radiation_calibration": (
-                                "Site calibration per weather model",
-                                "Standortkalibrierung je Wettermodell",
+                                "Calibration parameters per weather model",
+                                "Kalibrierparameter je Wettermodell",
                             ),
                             "diagnostics": ("Radiation diagnostics", "Strahlungsdiagnose"),
                             "finish": ("Save", "Speichern"),
