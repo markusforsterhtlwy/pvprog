@@ -13,6 +13,7 @@ def paired_forecast(hybrid, reference):
 
     def compact(data):
         return {
+            "radiation_calibration": data.get("radiation_calibration", {}),
             "intervals": [
                 {key: row[key] for key in ("start", "end", "power_w", "energy_kwh")}
                 for row in data["intervals"]
@@ -23,7 +24,11 @@ def paired_forecast(hybrid, reference):
 
     return {
         "version": 1,
-        "basis": "uncalibrated_AC_same_issue_time_and_geometry",
+        "basis": (
+            "physical_calibrated_AC_same_issue_time_and_geometry"
+            if any(f.get("radiation_calibration", {}).get("profiles") for f in (hybrid, reference))
+            else "uncalibrated_AC_same_issue_time_and_geometry"
+        ),
         "generated_at": hybrid["generated_at"],
         "hybrid": compact(hybrid),
         "geosphere": compact(reference),

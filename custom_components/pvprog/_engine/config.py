@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Number = Annotated[float, Field(strict=True)]
 Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,47}$")]
+RadiationModel = Literal["geosphere_seamless", "dwd_icon_d2"]
+ReleaseMinutes = Annotated[float, Field(strict=True, ge=0, le=60)]
 
 
 class Model(BaseModel):
@@ -72,6 +74,19 @@ class HorizonSettings(Model):
     voibos: VoibosSettings = VoibosSettings()
 
 
+class RadiationProfile(Model):
+    beam_gain: Number = Field(default=1, ge=0.6, le=1.5)
+    diffuse_gain_diffuse_rich: Number = Field(default=1, ge=0.3, le=1.3)
+    release_minutes: dict[Identifier, ReleaseMinutes] = Field(default_factory=dict)
+
+
+class RadiationCalibration(Model):
+    """Physical DC parameters scoped to this plant, keyed by actual radiation source."""
+
+    enabled: bool = False
+    profiles: dict[RadiationModel, RadiationProfile] = Field(default_factory=dict)
+
+
 class Config(Model):
     schema_version: Literal[1] = 1
     forecast_days: int = Field(default=7, ge=1, le=7, strict=True)
@@ -81,6 +96,7 @@ class Config(Model):
     inverters: tuple[Inverter, ...] = Field(min_length=1)
     arrays: tuple[Array, ...] = Field(min_length=1)
     horizon: HorizonSettings = HorizonSettings()
+    radiation_calibration: RadiationCalibration = RadiationCalibration()
 
     @model_validator(mode="after")
     def consistent_ids(self):
@@ -94,6 +110,9 @@ class Config(Model):
             raise ValueError(
                 "Jede Fläche benötigt einen bekannten, jeder Wechselrichter eine Fläche"
             )
+        for profile in self.radiation_calibration.profiles.values():
+            if set(profile.release_minutes) - set(array_ids):
+                raise ValueError("Standortkalibrierung enthält unbekannte Modulflächen")
         return self
 
 

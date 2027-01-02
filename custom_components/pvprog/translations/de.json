@@ -2,6 +2,37 @@
   "title": "PVPROG",
   "config": {
     "step": {
+      "radiation_calibration": {
+        "title": "Standortkalibrierung",
+        "data": {
+          "radiation_enabled": "Standortkalibrierung aktivieren",
+          "radiation_model": "Strahlungsmodell"
+        },
+        "description": "Werte gelten für diese Anlage und das gewählte Strahlungsmodell. ICON-Lücken und Fallback verwenden automatisch die GeoSphere-Werte. Analysewerte sind nur am passenden Standort mit passender Anlage vorbelegt. In der Übersicht speichern."
+      },
+      "radiation_parameters": {
+        "title": "Strahlungsfaktoren",
+        "data": {
+          "beam_gain": "Direktfaktor",
+          "diffuse_gain_diffuse_rich": "Diffusfaktor bei diffusem Wetter"
+        },
+        "description": "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird mit zunehmendem DHI/GHI eingeblendet. Danach die Verzögerung je Modulfläche bearbeiten."
+      },
+      "radiation_arrays": {
+        "title": "Schattenfreigabe je Modulfläche",
+        "data": {
+          "action": "Aktion",
+          "selected": "Eintrag auswählen"
+        },
+        "description": "{model}: Modulflächen nacheinander bearbeiten und anschließend in der Übersicht speichern."
+      },
+      "radiation_delay": {
+        "title": "Schattenfreigabeverzögerung",
+        "data": {
+          "release_minutes": "Freigabeverzögerung nach Schattenende (Minuten)"
+        },
+        "description": "{model} · {array}: erforderliche durchgehende Sonnensichtbarkeit nach dem geometrischen Schattenende. Ein Wettermodellwechsel startet die Verzögerung nicht neu."
+      },
       "diagnostics": {
         "title": "Strahlungsdiagnose",
         "data": {
@@ -103,7 +134,7 @@
           "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
           "profile": "Voibos-Horizontprofil"
         },
-        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall im Archiv. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall im Archiv. Parallelvergleich mit Prognosen vor automatischer AC-Korrektur, mit Standortparametern je Modell, benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
       }
     },
     "error": {
@@ -122,6 +153,37 @@
   },
   "options": {
     "step": {
+      "radiation_calibration": {
+        "title": "Standortkalibrierung",
+        "data": {
+          "radiation_enabled": "Standortkalibrierung aktivieren",
+          "radiation_model": "Strahlungsmodell"
+        },
+        "description": "Werte gelten für diese Anlage und das gewählte Strahlungsmodell. ICON-Lücken und Fallback verwenden automatisch die GeoSphere-Werte. Analysewerte sind nur am passenden Standort mit passender Anlage vorbelegt. In der Übersicht speichern."
+      },
+      "radiation_parameters": {
+        "title": "Strahlungsfaktoren",
+        "data": {
+          "beam_gain": "Direktfaktor",
+          "diffuse_gain_diffuse_rich": "Diffusfaktor bei diffusem Wetter"
+        },
+        "description": "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird mit zunehmendem DHI/GHI eingeblendet. Danach die Verzögerung je Modulfläche bearbeiten."
+      },
+      "radiation_arrays": {
+        "title": "Schattenfreigabe je Modulfläche",
+        "data": {
+          "action": "Aktion",
+          "selected": "Eintrag auswählen"
+        },
+        "description": "{model}: Modulflächen nacheinander bearbeiten und anschließend in der Übersicht speichern."
+      },
+      "radiation_delay": {
+        "title": "Schattenfreigabeverzögerung",
+        "data": {
+          "release_minutes": "Freigabeverzögerung nach Schattenende (Minuten)"
+        },
+        "description": "{model} · {array}: erforderliche durchgehende Sonnensichtbarkeit nach dem geometrischen Schattenende. Ein Wettermodellwechsel startet die Verzögerung nicht neu."
+      },
       "diagnostics": {
         "title": "Strahlungsdiagnose",
         "data": {
@@ -223,7 +285,7 @@
           "retry_hours": "Wartezeit nach Horizontfehler (Stunden)",
           "profile": "Voibos-Horizontprofil"
         },
-        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall im Archiv. Parallelvergleich mit Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
+        "description": "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall im Archiv. Parallelvergleich mit Prognosen vor automatischer AC-Korrektur, mit Standortparametern je Modell, benötigt zusätzliche Rechenzeit/Speicher. In der Übersicht speichern. GeoSphere Seamless: C-LAEF, anschließend ECMWF. 1–7 Tage, standardmäßig 7. Der Anbieter bestimmt den Modellübergang. Unvollständige Kalendertage erhalten keinen Tagesertrag."
       }
     },
     "error": {
@@ -241,6 +303,12 @@
     }
   },
   "selector": {
+    "radiation_model": {
+      "options": {
+        "geosphere_seamless": "GeoSphere Seamless / Fallback",
+        "dwd_icon_d2": "ICON-D2 (15 min)"
+      }
+    },
     "weather_mode": {
       "options": {
         "geosphere": "GeoSphere Seamless (stündlich)",
@@ -255,6 +323,7 @@
         "settings": "Prognoseeinstellungen",
         "recording": "Archiv und Ist-Sensoren",
         "calibration": "Automatische Kalibrierung",
+        "radiation_calibration": "Standortkalibrierung je Wettermodell",
         "diagnostics": "Strahlungsdiagnose",
         "finish": "Speichern"
       }

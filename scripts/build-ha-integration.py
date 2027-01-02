@@ -19,6 +19,7 @@ ENGINE_FILES = (
     "forecast.py",
     "horizon.py",
     "model_comparison.py",
+    "radiation_calibration.py",
     "storage.py",
     "voibos.py",
     "weather.py",

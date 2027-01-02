@@ -140,18 +140,18 @@ Die Zusatzabfrage ist auf höchstens 48 Stunden ab dem aktuellen Viertelstundenr
 
 Temperatur und Wind stammen auch im Hybridmodus aus GeoSphere Seamless. Der Leistungsvergleich untersucht damit den Einfluss der Strahlungsdaten. Bewölkung und WMO-Status werden separat aufgezeichnet; ihre Herkunft steht je Intervall im Wetterarchiv. Open-Meteo kann unter `dwd_icon_d2` auch ICON-D2-RUC-Daten verwenden. Diese Anbieterauswahl wird gekennzeichnet; ein nicht gelieferter Modelllaufzeitpunkt wird nicht als bekannt ausgegeben. Ein 15-Minuten-API-Raster ist außerdem keine Garantie für unabhängige native Vorhersagen jeder Größe: DNI wird vom Anbieter aus direkter Strahlung und Sonnengeometrie abgeleitet. Quellen: [DWD-Modelle und Strahlungsparameter](https://open-meteo.com/en/docs/dwd-api).
 
-**GeoSphere-Referenzprognose parallel berechnen** aktiviert im Hybridmodus eine zweite Berechnung mit derselben Anlagenkonfiguration, demselben Horizont und identischem Ausgabezeitraum. Diese Option ist voreingestellt; sie hat im reinen GeoSphere-Modus keine Wirkung. Beide Varianten werden für den Vergleich **ohne automatische Kalibrierung** gespeichert. Die gewöhnlichen Prognosesensoren und das Energie-Dashboard verwenden dagegen weiterhin die aktive Prognose einschließlich ihrer gegebenenfalls gelernten Korrektur. Ein Wechsel des Wettermodus trennt die Kalibrierung von bisherigen Lerndaten; vorhandene Archive werden nicht gelöscht. Das Abschalten des Parallelvergleichs allein setzt die Kalibrierung nicht zurück.
+**GeoSphere-Referenzprognose parallel berechnen** aktiviert im Hybridmodus eine zweite Berechnung mit derselben Anlagenkonfiguration, demselben Horizont und identischem Ausgabezeitraum. Diese Option ist voreingestellt; sie hat im reinen GeoSphere-Modus keine Wirkung. Beide Varianten werden für den Vergleich **vor der automatischen AC-Korrektur** gespeichert. Aktive Standortparameter werden je Strahlungsmodell bereits in der DC-Berechnung angewendet; `model_comparison.basis` kennzeichnet diesen Fall als `physical_calibrated_AC_same_issue_time_and_geometry`. Die gewöhnlichen Prognosesensoren und das Energie-Dashboard verwenden zusätzlich die gegebenenfalls gelernte AC-Korrektur. Ein Wechsel des Wettermodus trennt die Kalibrierung von bisherigen Lerndaten; vorhandene Archive werden nicht gelöscht. Das Abschalten des Parallelvergleichs allein setzt die Kalibrierung nicht zurück.
 
 Bei aktivem Hybridmodus entstehen am Anlagengerät zusätzliche Sensoren:
 
 | Sensor | Bedeutung |
 |---|---|
 | Status Wettermodellvergleich | Aktiv, deaktiviert, wartend oder Rückfall auf GeoSphere |
-| Hybrid-Rohprognose heute | Unkalibrierte Modellprognose des vollständigen heutigen Tags |
+| Hybrid-Rohprognose heute | Modellprognose vor automatischer AC-Korrektur; aktive Standortparameter enthalten |
 | GeoSphere-Rohprognose heute | Entsprechende reine GeoSphere-Prognose aus derselben Berechnung |
 | Rohprognosedifferenz heute | Hybrid minus GeoSphere, kWh; noch keine Bewertung anhand von Ist-Daten |
-| Hybrid-Rohabweichung gestern | Ist-Ertrag minus unkalibrierte Hybridprognose, kWh |
-| GeoSphere-Rohabweichung gestern | Derselbe Ist-Ertrag minus unkalibrierte GeoSphere-Prognose, kWh |
+| Hybrid-Rohabweichung gestern | Ist-Ertrag minus Hybridprognose vor automatischer AC-Korrektur, kWh |
+| GeoSphere-Rohabweichung gestern | Derselbe Ist-Ertrag minus GeoSphere-Prognose vor automatischer AC-Korrektur, kWh |
 | Verringerung absoluter Fehler gestern | Absoluter GeoSphere-Fehler minus absoluter Hybridfehler, kWh; positiv bedeutet eine Verbesserung |
 | Wettermodellvergleich Verlauf | Standardmäßig deaktiviert; Attribut `forecast` enthält beide Rohleistungsreihen in W mit identischen Intervallen |
 
@@ -258,6 +258,54 @@ Rücksetzungen von `total_increasing` auf genau 0 und Rücksetzungen mit einem p
 Für erste Ergebnisse muss vor einem Tagesbeginn eine vollständige Prognose archiviert worden sein und anschließend ein ganzer Tag an Ist-Daten vorliegen. Eine Erstinstallation am Nachmittag liefert deshalb üblicherweise erst am übernächsten Morgen einen vollständigen Vergleich. Mindestens zwei Prognosetage und zwei Tage Aufbewahrung einstellen; bei nur einem rollierenden Prognosetag kann die Referenz den nächsten Kalendertag nicht sicher abdecken. Bereits vorhandene vollständige Archive können sofort Ergebnisse liefern. Fehlende Aufzeichnungen werden nicht aus dem Home-Assistant-Recorder importiert. Die automatische Kalibrierung verwendet diese abgeschlossenen Vergleiche unter den folgenden zusätzlichen Bedingungen.
 
 Ein bereits geladener Tagesvergleich bleibt bei einem aktuellen Wetterabruf-Fehler verfügbar. Unmittelbar nach Mitternacht wird kein älteres Tagesergebnis als „gestern“ angezeigt. Der optionale Verlaufssensor kann in den Entitätseinstellungen aktiviert werden; für langfristige Diagramme lassen sich auch die täglichen Abweichungssensoren im Home-Assistant-Recorder aufzeichnen.
+
+## Standortkalibrierung je Wettermodell
+
+Ab Version 0.12.0 lassen sich unter **Konfigurieren → Standortkalibrierung je Wettermodell** physikalische Korrekturen pro Anlage speichern. Sie benötigen keine Ist-Sensoren und kein aktiviertes Archiv. Ein Home-Assistant-Konfigurationseintrag gehört zu einem Standort; seine Werte werden nicht auf andere Anlagen übertragen.
+
+1. Standortkalibrierung aktivieren und **ICON-D2** oder **GeoSphere Seamless / Fallback** wählen.
+2. Direktfaktor und Diffusfaktor bearbeiten.
+3. Modulflächen nacheinander auswählen und ihre Freigabeverzögerung nach dem geometrischen Schattenende in Minuten eingeben.
+4. Zur Übersicht zurückkehren, gegebenenfalls das andere Wettermodell bearbeiten und abschließend **Speichern** wählen.
+
+Bei zwei Modulflächen sind dies vier Parameter je Wettermodell: zwei gemeinsame Strahlungsfaktoren und zwei Verzögerungen. Bei weiteren Flächen bekommt jede eine eigene Verzögerung. Ohne Profil gilt Faktor 1 und Verzögerung 0. Andere Standorte beginnen deaktiviert und neutral. Für die analysierte Referenzanlage werden die folgenden Werte nur dann angeboten, wenn Standort und physikalische Anlagenkonfiguration übereinstimmen; Namen und interne IDs dürfen abweichen. Die Werte werden erst durch Speichern übernommen, nicht automatisch beim Update aktiviert.
+
+| Parameter | ICON-D2 | GeoSphere / Fallback |
+|---|---:|---:|
+| Direktfaktor | 1,057730 | 1,010268 |
+| Diffusfaktor bei diffusem Wetter | 0,884272 | 0,682374 |
+| Freigabeverzögerung 7,4-kWp-Fläche | 29,4815 min | 29,2363 min |
+| Freigabeverzögerung 4,44-kWp-Fläche | 15,3937 min | 15,2256 min |
+
+Diese Referenzwerte stammen aus der Prüfung 2026 mit 24 Stunden Vorlauf und Ausschluss der gemeldeten Schneetage. Sie sind keine allgemeingültigen ICON-/GeoSphere-Korrekturen und kein gesonderter Nachweis für andere Prognoseabstände oder RUC-Läufe.
+
+Die Auswahl richtet sich minütlich nach der tatsächlich verwendeten **Strahlungsquelle**, nicht allein nach der Einstellung des Wettermodus. Sobald ICON-Strahlung fehlt oder dessen Kurzfristbereich endet, werden die GeoSphere-Parameter verwendet. Unbekannte oder synthetische Wettermodelle bleiben neutral. Ein Wettermodellwechsel startet die Freigabeverzögerung nicht neu. Auch bei einer Prognose, die mitten in einer Sonnenphase beginnt, berücksichtigt die Berechnung die vorausgehende geometrische Sichtbarkeit. Gelände- und Oberflächenhorizont bleiben vollständig erhalten.
+
+Der Direktfaktor verändert direkte Einstrahlung vor IAM und Modultemperaturberechnung. Der Diffusfaktor wird abhängig vom Anteil DHI/GHI eingeblendet: bis 0,3 neutral, ab 0,8 vollständig, dazwischen linear. Die Verzögerung sperrt direkte und zirkumsolare Einstrahlung bis zur durchgehenden Sichtbarkeit über die eingestellte Dauer. Bodenreflexion wird nicht mit diesem Faktor skaliert. Daraus werden Modultemperatur und DC-Leistung neu berechnet; erst anschließend folgen Wechselrichterwirkungsgrad und AC-Begrenzung. Wetterarchiv und API-Originalwerte bleiben unverändert.
+
+Die verwendeten Profile stehen in der Prognose und im Diagnose-Download unter `radiation_calibration`. Die automatische Tageskalibrierung darunter korrigiert zusätzlich die AC-Prognose. Änderungen aktiver Standortparameter erzeugen einen neuen Lernkontext; bisherige automatische AC-Faktoren werden dadurch nicht auf die geänderte Physik übertragen. Änderungen an Standort, Modulflächen, Wechselrichtern oder Horizontprofil deaktivieren bestehende Standortparameter im Einstellungsdialog, damit sie geprüft und bei Bedarf neu aktiviert werden können. Eine reine Umbenennung verändert die Physik nicht.
+
+Im Standalone-Betrieb stehen die Werte in der Anlagenkonfiguration, beispielsweise:
+
+```json
+"radiation_calibration": {
+  "enabled": true,
+  "profiles": {
+    "dwd_icon_d2": {
+      "beam_gain": 1.057729673027772,
+      "diffuse_gain_diffuse_rich": 0.8842718401914362,
+      "release_minutes": {"mpp1": 29.481461376349895, "mpp2": 15.39369890986229}
+    },
+    "geosphere_seamless": {
+      "beam_gain": 1.0102680227156133,
+      "diffuse_gain_diffuse_rich": 0.6823739615987117,
+      "release_minutes": {"mpp1": 29.23630659979275, "mpp2": 15.225565373060046}
+    }
+  }
+}
+```
+
+Die Flächen-IDs müssen zu `arrays` dieser Anlage passen. Die Einstellungen gelten für deren Standort; für einen weiteren Standort wird eine eigene Konfiguration angelegt.
 
 ## Automatische Kalibrierung
 

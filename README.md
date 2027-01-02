@@ -21,6 +21,7 @@ Du richtest deine Anlage direkt in Home Assistant ein. Die Berechnung läuft in 
 - **Wetterdaten nachvollziehen:** Archiviere GHI, DNI und DHI sowie Bewölkungsgrad und Open-Meteo-Wetterstatus im Viertelstundenraster. Datenquelle, Zeitbezug und Originalwerte bleiben für spätere Auswertungen erhalten; Diagnose-Download und CSV-Export sind verfügbar.
 - **Vergleich mit der tatsächlichen Erzeugung:** Ordne deine vorhandenen PV-Leistungs- und Ertragssensoren zu. PVPROG archiviert Prognosen und Messwerte und zeigt tägliche Abweichungen in kWh und Prozent.
 - **Automatische Kalibrierung:** Ein anlagenweiter Korrekturfaktor lernt aus geeigneten archivierten Tagesvergleichen. Sensoren zeigen den Faktor und den Lernstatus.
+- **Standortkalibrierung je Wettermodell:** Hinterlege Direkt- und Diffusfaktor sowie die Schattenfreigabeverzögerung je Modulfläche. ICON-D2 und GeoSphere erhalten getrennte Werte; bei Datenlücken und Fallback wählt die App automatisch das passende Profil.
 - **Optionale Strahlungsdiagnose:** Untersuche Bewölkung, direkte, diffuse und reflektierte Strahlung sowie die berechnete Sonnensichtbarkeit. Vergleiche Prognose und gemessene Leistung bei sichtbarer und verdeckter Sonne.
 
 ## Die wichtigsten Werte auf einen Blick

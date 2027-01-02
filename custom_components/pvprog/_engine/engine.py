@@ -9,6 +9,7 @@ import pvlib
 from . import __version__
 from .config import Config
 from .horizon import horizon_angles
+from .radiation_calibration import calibration_factors, released_sun
 from .weather import HYBRID_MODEL, ICON_MODEL, MODEL, Weather, minute_weather, radiation_segments
 
 
@@ -156,7 +157,31 @@ def calculate_forecast(
             ),
             tz="UTC",
         )
-        sun = location.get_solarposition(times, method="nrel_numpy")
+        beam_gain, diffuse_gain, delays = calibration_factors(
+            config.radiation_calibration,
+            met.radiation_model.to_numpy(),
+            array.id,
+            met.ghi.to_numpy(),
+            met.dhi.to_numpy(),
+        )
+        # A forecast starting in sunlight must not restart the shadow-release clock.
+        # Only geometry needs a lookback; no extra historical weather is invented.
+        history = 60 if np.any(delays > 0) else 0
+        geometry_times = times
+        if history:
+            geometry_times = pd.date_range(
+                times[0] - pd.Timedelta(minutes=history), periods=len(times) + history, freq="min"
+            )
+        geometry_sun = location.get_solarposition(geometry_times, method="nrel_numpy")
+        geometry_horizon = np.maximum(
+            horizon_angles(supplied, geometry_sun.azimuth),
+            horizon_angles(array.manual_horizon, geometry_sun.azimuth),
+        )
+        geometry_visible = (geometry_sun.apparent_elevation.to_numpy() > geometry_horizon) & (
+            geometry_sun.apparent_zenith.to_numpy() < 90
+        )
+        released = released_sun(geometry_visible, delays, history=history)
+        sun = geometry_sun.iloc[history:]
         zenith = sun["apparent_zenith"]
         azimuth = sun["azimuth"]
         horizon = np.maximum(
@@ -200,7 +225,7 @@ def calculate_forecast(
             beam_before = pvlib.irradiance.beam_component(
                 array.tilt_deg, array.azimuth_deg, z, az, dni
             )
-            beam = beam_before * visible[day]
+            beam = beam_before * released[day] * beam_gain[day]
             diffuse = pvlib.irradiance.perez(
                 array.tilt_deg,
                 array.azimuth_deg,
@@ -223,8 +248,8 @@ def calculate_forecast(
             sky_view = np.mean(np.cos(np.radians(grid_horizon)) ** 2)
             sky = (
                 (diffuse["poa_isotropic"] + diffuse["poa_horizon"]) * sky_view
-                + diffuse["poa_circumsolar"] * visible[day]
-            ).clip(lower=0)
+                + diffuse["poa_circumsolar"] * released[day]
+            ).clip(lower=0) * diffuse_gain[day]
             ground = pvlib.irradiance.get_ground_diffuse(
                 array.tilt_deg, ghi, albedo=config.site.albedo
             )
@@ -237,11 +262,13 @@ def calculate_forecast(
                     "direct_after": beam,
                     "direct_effective": beam * pvlib.iam.physical(aoi),
                     "isotropic_before": diffuse["poa_isotropic"],
-                    "isotropic_after": diffuse["poa_isotropic"] * sky_view,
+                    "isotropic_after": diffuse["poa_isotropic"] * sky_view * diffuse_gain[day],
                     "circumsolar_before": diffuse["poa_circumsolar"],
-                    "circumsolar_after": diffuse["poa_circumsolar"] * visible[day],
+                    "circumsolar_after": diffuse["poa_circumsolar"]
+                    * released[day]
+                    * diffuse_gain[day],
                     "horizon_before": diffuse["poa_horizon"],
-                    "horizon_after": diffuse["poa_horizon"] * sky_view,
+                    "horizon_after": diffuse["poa_horizon"] * sky_view * diffuse_gain[day],
                     "sky_before": diffuse["poa_sky_diffuse"],
                     "sky_after": sky,
                     "ground_before": ground,
@@ -386,6 +413,15 @@ def calculate_forecast(
             "temperature": "Faiman",
             "dc": "PVWatts",
             "inverter": "PVWatts",
+        },
+        "radiation_calibration": {
+            "enabled": config.radiation_calibration.enabled,
+            "method": "source_specific_DC_gains_and_geometric_release",
+            "profiles": {
+                model: profile.model_dump(mode="json")
+                for model, profile in config.radiation_calibration.profiles.items()
+                if config.radiation_calibration.enabled and model in set(met.radiation_model)
+            },
         },
         "warnings": warnings,
         "summary": summary,

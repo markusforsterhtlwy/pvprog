@@ -29,6 +29,9 @@ async def async_get_config_entry_diagnostics(hass, entry):
         "diagnostic_mode_enabled": coordinator.diagnostics_enabled,
         "summary": deepcopy(coordinator.diagnostic_data),
         "comparisons": [],
+        "radiation_calibration": deepcopy(
+            (coordinator.data or {}).get("radiation_calibration", {})
+        ),
     }
     inputs = (coordinator.data or {}).get("weather_inputs")
     if inputs:

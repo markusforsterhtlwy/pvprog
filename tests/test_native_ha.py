@@ -283,6 +283,71 @@ def test_coordinate_selectors_accept_precise_values_on_ha_2026_12(ha_api):
     assert fields["longitude"](14.2858123) == 14.2858123
 
 
+def test_site_calibration_profiles_survive_options_and_are_isolated(ha_api, config):
+    entry = ha_api.Entry(settings(config))
+    flow = ha_api.flow.PVProgOptionsFlow()
+    flow.hass, flow._config_entry = ha_api.hass, entry
+    run(flow.async_step_init())
+    assert not flow.radiation_settings().enabled
+    form = run(
+        flow.async_step_radiation_calibration(
+            {
+                "radiation_enabled": True,
+                "radiation_model": "dwd_icon_d2",
+            }
+        )
+    )
+    assert form["step_id"] == "radiation_parameters"
+    assert (
+        run(
+            flow.async_step_radiation_parameters(
+                {
+                    "beam_gain": 1.058,
+                    "diffuse_gain_diffuse_rich": 0.884,
+                }
+            )
+        )["step_id"]
+        == "radiation_arrays"
+    )
+    run(flow.async_step_radiation_arrays({"action": "edit", "selected": "ost"}))
+    assert (
+        run(flow.async_step_radiation_delay({"release_minutes": 29.5}))["step_id"]
+        == "radiation_arrays"
+    )
+    assert run(flow.async_step_radiation_delay({"release_minutes": 70}))["errors"]
+    run(
+        flow.async_step_radiation_calibration(
+            {
+                "radiation_enabled": True,
+                "radiation_model": "geosphere_seamless",
+            }
+        )
+    )
+    run(
+        flow.async_step_radiation_parameters(
+            {"beam_gain": 1.010, "diffuse_gain_diffuse_rich": 0.682}
+        )
+    )
+    run(flow.async_step_radiation_arrays({"action": "edit", "selected": "ost"}))
+    run(flow.async_step_radiation_delay({"release_minutes": 29.2}))
+    profiles = flow.radiation_settings().profiles
+    assert profiles["dwd_icon_d2"].release_minutes["ost"] == 29.5
+    assert profiles["geosphere_seamless"].release_minutes["ost"] == 29.2
+    assert not entry.data["plant"]["radiation_calibration"]["enabled"]
+    flow._config_entry = ha_api.Entry(flow.draft)
+    reopened = ha_api.flow.PVProgOptionsFlow()
+    reopened.hass, reopened._config_entry = ha_api.hass, flow._config_entry
+    run(reopened.async_step_init())
+    assert reopened.radiation_settings() == flow.radiation_settings()
+    # Moving this configuration to a different physical site disables its fits.
+    moved = dict(flow.draft["plant"]["site"], latitude=47.0)
+    run(flow.async_step_site(moved))
+    assert not flow.radiation_settings().enabled
+    # Removing a module area must not leave an invalid delay reference.
+    run(flow.async_step_arrays({"action": "remove", "selected": "ost"}))
+    assert all("ost" not in p.release_minutes for p in flow.radiation_settings().profiles.values())
+
+
 @pytest.mark.parametrize("use_options", [False, True])
 def test_read_only_config_entry_can_be_copied_without_mutating_original(
     ha_api, config, use_options

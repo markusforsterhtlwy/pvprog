@@ -6,6 +6,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pvprog"
 
 FIELDS = {
+    "radiation_enabled": ("Enable site calibration", "Standortkalibrierung aktivieren"),
+    "radiation_model": ("Radiation model", "Strahlungsmodell"),
+    "beam_gain": ("Direct radiation factor", "Direktfaktor"),
+    "diffuse_gain_diffuse_rich": (
+        "Diffuse factor in diffuse weather",
+        "Diffusfaktor bei diffusem Wetter",
+    ),
+    "release_minutes": (
+        "Release delay after shadow ends (minutes)",
+        "Freigabeverzögerung nach Schattenende (Minuten)",
+    ),
     "weather_mode": ("Weather forecast", "Wetterprognose"),
     "compare_weather_models": (
         "Calculate GeoSphere reference forecast in parallel",
@@ -74,6 +85,22 @@ FIELDS = {
     "profile": ("Voibos horizon profile", "Voibos-Horizontprofil"),
 }
 STEPS = {
+    "radiation_calibration": (
+        "Site calibration",
+        "Standortkalibrierung",
+        ["radiation_enabled", "radiation_model"],
+    ),
+    "radiation_parameters": (
+        "Radiation factors",
+        "Strahlungsfaktoren",
+        ["beam_gain", "diffuse_gain_diffuse_rich"],
+    ),
+    "radiation_arrays": (
+        "Shadow release per module area",
+        "Schattenfreigabe je Modulfläche",
+        ["action", "selected"],
+    ),
+    "radiation_delay": ("Shadow release delay", "Schattenfreigabeverzögerung", ["release_minutes"]),
     "diagnostics": ("Radiation diagnostics", "Strahlungsdiagnose", ["diagnostics_enabled"]),
     "calibration": (
         "Automatic calibration",
@@ -333,6 +360,36 @@ def build():
             "gilt Faktor 1. Neustart schließt frühere Tage aus und erhält das Archiv. "
             "Anschließend in der Übersicht speichern."
         )
+        steps["radiation_calibration"]["description"] = (
+            "Parameters belong to this plant and radiation model. ICON gaps and the fallback "
+            "automatically use GeoSphere's parameters. Analysed reference values are offered "
+            "only for the matching location and plant. Save in the overview."
+            if index == 0
+            else "Werte gelten für diese Anlage und das gewählte Strahlungsmodell. ICON-Lücken und "
+            "Fallback verwenden automatisch die GeoSphere-Werte. Analysewerte sind nur am "
+            "passenden Standort mit passender Anlage vorbelegt. In der Übersicht speichern."
+        )
+        steps["radiation_parameters"]["description"] = (
+            "{model}: direct and diffuse factors before the inverter. The diffuse factor is "
+            "blended in with increasing DHI/GHI. Next, configure each area's release delay."
+            if index == 0
+            else "{model}: Direkt- und Diffusfaktor vor dem Wechselrichter. Der Diffusfaktor wird "
+            "mit zunehmendem DHI/GHI eingeblendet. Danach die Verzögerung "
+            "je Modulfläche bearbeiten."
+        )
+        steps["radiation_arrays"]["description"] = (
+            "{model}: edit each module area, then return to the overview to save."
+            if index == 0
+            else "{model}: Modulflächen nacheinander bearbeiten und anschließend "
+            "in der Übersicht speichern."
+        )
+        steps["radiation_delay"]["description"] = (
+            "{model} · {array}: continuous sunlight required after the geometric shadow ends. "
+            "A radiation model switch does not restart this delay."
+            if index == 0
+            else "{model} · {array}: erforderliche durchgehende Sonnensichtbarkeit nach dem "
+            "geometrischen Schattenende. Ein Wettermodellwechsel startet die Verzögerung nicht neu."
+        )
         steps["diagnostics"]["description"] = (
             "Optional, off by default. Archives irradiance components, cloud cover and calculated "
             "sun visibility per module area. Requires an enabled archive; select measured PV power "
@@ -348,13 +405,15 @@ def build():
             "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. "
             "Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. "
             "Parallel comparison "
-            "uses raw forecasts without calibration and additional calculation/storage. "
+            "uses forecasts before automatic AC correction, with site parameters per model, "
+            "and additional calculation/storage. "
             "Save in the overview. "
             if index == 0
             else "Optional ICON-D2: Viertelstundenstrahlung, soweit verfügbar, danach GeoSphere. "
             "Temperatur und Wind bleiben aus GeoSphere; Bewölkungsquellen stehen je Intervall "
             "im Archiv. Parallelvergleich mit "
-            "Rohprognosen ohne Kalibrierung benötigt zusätzliche Rechenzeit/Speicher. "
+            "Prognosen vor automatischer AC-Korrektur, mit Standortparametern je Modell, "
+            "benötigt zusätzliche Rechenzeit/Speicher. "
             "In der Übersicht speichern. "
         ) + (
             "GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. "
@@ -428,6 +487,12 @@ def build():
             "config": config,
             "options": config,
             "selector": {
+                "radiation_model": {
+                    "options": {
+                        "geosphere_seamless": "GeoSphere Seamless / Fallback",
+                        "dwd_icon_d2": "ICON-D2 (15 min)",
+                    }
+                },
                 "weather_mode": {
                     "options": {
                         "geosphere": "GeoSphere Seamless (hourly)"
@@ -448,6 +513,10 @@ def build():
                             "settings": ("Forecast settings", "Prognoseeinstellungen"),
                             "recording": ("Archive and actual sensors", "Archiv und Ist-Sensoren"),
                             "calibration": ("Automatic calibration", "Automatische Kalibrierung"),
+                            "radiation_calibration": (
+                                "Site calibration per weather model",
+                                "Standortkalibrierung je Wettermodell",
+                            ),
                             "diagnostics": ("Radiation diagnostics", "Strahlungsdiagnose"),
                             "finish": ("Save", "Speichern"),
                         }.items()

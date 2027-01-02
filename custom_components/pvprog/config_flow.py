@@ -15,7 +15,9 @@ from homeassistant.helpers import selector
 
 from ._engine.calibration import CalibrationSettings
 from ._engine.comparison import ComparisonSettings
-from ._engine.config import Array, Config, Inverter, Site
+from ._engine.config import Array, Config, Inverter, RadiationCalibration, RadiationProfile, Site
+from ._engine.radiation_calibration import reference_preset
+from ._engine.weather import ICON_MODEL, MODEL
 from .actuals import UNITS, own_entities, validate_actual_sensor
 from .const import DEFAULT_REFRESH_MINUTES, DOMAIN
 
@@ -55,6 +57,27 @@ class PlantFlow:
         self.draft = None
         self.editing = None
         self.retry_horizon = False
+        self.radiation_model = MODEL
+        self.calibration_array = None
+
+    def radiation_settings(self):
+        stored = self.draft["plant"].get("radiation_calibration")
+        if stored is not None and stored.get("profiles"):
+            return RadiationCalibration.model_validate(stored)
+        try:
+            preset = reference_preset(Config.model_validate(self.draft["plant"]))
+            return preset.model_copy(update={"enabled": stored["enabled"]}) if stored else preset
+        except ValueError:
+            return RadiationCalibration()
+
+    @property
+    def radiation_model_name(self):
+        return "ICON-D2" if self.radiation_model == ICON_MODEL else "GeoSphere Seamless / Fallback"
+
+    def invalidate_radiation_calibration(self):
+        settings = self.draft["plant"].get("radiation_calibration")
+        if settings:
+            settings["enabled"] = False
 
     def initialize(self):
         self.draft = {
@@ -94,6 +117,9 @@ class PlantFlow:
                 if not user_input["name"].strip():
                     raise ValueError("empty name")
                 site = Site.model_validate({**user_input, "timezone": "Europe/Vienna"})
+                previous = self.draft["plant"]["site"]
+                if any(previous.get(k) != v for k, v in site.model_dump().items() if k != "name"):
+                    self.invalidate_radiation_calibration()
                 self.draft["plant"]["site"] = site.model_dump(mode="json")
                 return await self.async_step_menu()
             except ValueError:
@@ -128,6 +154,7 @@ class PlantFlow:
                 "settings",
                 "recording",
                 "calibration",
+                "radiation_calibration",
                 "diagnostics",
                 "finish",
             ):
@@ -152,6 +179,7 @@ class PlantFlow:
                             "settings",
                             "recording",
                             "calibration",
+                            "radiation_calibration",
                             "diagnostics",
                             "finish",
                         ],
@@ -184,6 +212,15 @@ class PlantFlow:
                 else:
                     self.draft["plant"][group] = [m for m in members if m["id"] != selected]
                     self.draft["labels"][group].pop(selected, None)
+                    self.invalidate_radiation_calibration()
+                    if group == "arrays":
+                        for profile in (
+                            self.draft["plant"]
+                            .get("radiation_calibration", {})
+                            .get("profiles", {})
+                            .values()
+                        ):
+                            profile["release_minutes"].pop(selected, None)
                     return await self.async_step_menu()
             elif action == "edit":
                 self.editing = selected
@@ -220,6 +257,9 @@ class PlantFlow:
 
     def store_member(self, group, member, name):
         members = self.draft["plant"][group]
+        old = next((m for m in members if m["id"] == member["id"]), None)
+        if old != member:
+            self.invalidate_radiation_calibration()
         self.draft["plant"][group] = [m for m in members if m["id"] != member["id"]] + [member]
         self.draft["labels"][group][member["id"]] = name.strip()
 
@@ -402,6 +442,8 @@ class PlantFlow:
                     cache_days=values["cache_days"],
                     voibos={"profile": user_input["profile"], "retry_hours": values["retry_hours"]},
                 )
+                if checked.voibos.profile != horizon.get("voibos", {}).get("profile", "combined"):
+                    self.invalidate_radiation_calibration()
                 self.draft["plant"]["horizon"] = checked.model_dump(mode="json")
                 self.draft["refresh_minutes"] = values["refresh_minutes"]
                 self.draft["plant"]["forecast_days"] = values["forecast_days"]
@@ -455,6 +497,136 @@ class PlantFlow:
                     schema.Required(
                         "diagnostics_enabled", default=enabled
                     ): selector.BooleanSelector(),
+                }
+            ),
+        )
+
+    async def async_step_radiation_calibration(self, user_input=None):
+        if not self.draft["plant"]["arrays"]:
+            return await self.async_step_menu(errors={"base": "incomplete_plant"})
+        current = self.radiation_settings()
+        errors = {}
+        if user_input is not None:
+            if user_input.get("radiation_model") not in (MODEL, ICON_MODEL):
+                errors["base"] = "invalid_calibration"
+            else:
+                self.radiation_model = user_input["radiation_model"]
+                self.draft["plant"]["radiation_calibration"] = current.model_copy(
+                    update={"enabled": bool(user_input["radiation_enabled"])}
+                ).model_dump(mode="json")
+                return await self.async_step_radiation_parameters()
+        return self.async_show_form(
+            step_id="radiation_calibration",
+            errors=errors,
+            data_schema=schema.Schema(
+                {
+                    schema.Required(
+                        "radiation_enabled", default=current.enabled
+                    ): selector.BooleanSelector(),
+                    schema.Required("radiation_model", default=self.radiation_model): choice(
+                        [MODEL, ICON_MODEL], "radiation_model"
+                    ),
+                }
+            ),
+        )
+
+    async def async_step_radiation_parameters(self, user_input=None):
+        current = self.radiation_settings()
+        profile = current.profiles.get(self.radiation_model, RadiationProfile())
+        defaults = profile.model_dump(mode="json")
+        errors = {}
+        if user_input is not None:
+            try:
+                checked = RadiationProfile.model_validate({**defaults, **user_input})
+                stored = current.model_dump(mode="json")
+                stored["profiles"][self.radiation_model] = checked.model_dump(mode="json")
+                self.draft["plant"]["radiation_calibration"] = stored
+                return await self.async_step_radiation_arrays()
+            except ValueError:
+                errors["base"] = "invalid_calibration"
+                defaults.update(user_input)
+        return self.async_show_form(
+            step_id="radiation_parameters",
+            description_placeholders={"model": self.radiation_model_name},
+            errors=errors,
+            data_schema=schema.Schema(
+                {
+                    schema.Required("beam_gain", default=defaults["beam_gain"]): number(
+                        0.6, 1.5, "any"
+                    ),
+                    schema.Required(
+                        "diffuse_gain_diffuse_rich", default=defaults["diffuse_gain_diffuse_rich"]
+                    ): number(0.3, 1.3, "any"),
+                }
+            ),
+        )
+
+    async def async_step_radiation_arrays(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            if user_input.get("action") == "back":
+                return await self.async_step_menu()
+            selected = user_input.get("selected")
+            if selected in {a["id"] for a in self.draft["plant"]["arrays"]}:
+                self.calibration_array = selected
+                return await self.async_step_radiation_delay()
+            errors["base"] = "choose_item"
+        return self.async_show_form(
+            step_id="radiation_arrays",
+            description_placeholders={"model": self.radiation_model_name},
+            errors=errors,
+            data_schema=schema.Schema(
+                {
+                    schema.Required("action", default="edit"): choice(
+                        ["edit", "back"], "manage_action"
+                    ),
+                    schema.Optional("selected"): choice(
+                        [
+                            {
+                                "value": a["id"],
+                                "label": self.draft["labels"]["arrays"].get(a["id"], a["id"]),
+                            }
+                            for a in self.draft["plant"]["arrays"]
+                        ]
+                    ),
+                }
+            ),
+        )
+
+    async def async_step_radiation_delay(self, user_input=None):
+        current = self.radiation_settings().model_dump(mode="json")
+        profile = current["profiles"][self.radiation_model]
+        value = profile["release_minutes"].get(self.calibration_array, 0)
+        errors = {}
+        if user_input is not None:
+            try:
+                checked = RadiationProfile.model_validate(
+                    {
+                        **profile,
+                        "release_minutes": {
+                            **profile["release_minutes"],
+                            self.calibration_array: user_input["release_minutes"],
+                        },
+                    }
+                )
+                current["profiles"][self.radiation_model] = checked.model_dump(mode="json")
+                self.draft["plant"]["radiation_calibration"] = current
+                return await self.async_step_radiation_arrays()
+            except ValueError:
+                errors["base"] = "invalid_calibration"
+                value = user_input["release_minutes"]
+        return self.async_show_form(
+            step_id="radiation_delay",
+            description_placeholders={
+                "model": self.radiation_model_name,
+                "array": self.draft["labels"]["arrays"].get(
+                    self.calibration_array, self.calibration_array
+                ),
+            },
+            errors=errors,
+            data_schema=schema.Schema(
+                {
+                    schema.Required("release_minutes", default=value): number(0, 60, "any"),
                 }
             ),
         )

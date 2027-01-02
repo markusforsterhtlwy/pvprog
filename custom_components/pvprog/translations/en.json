@@ -2,6 +2,37 @@
   "title": "PVPROG",
   "config": {
     "step": {
+      "radiation_calibration": {
+        "title": "Site calibration",
+        "data": {
+          "radiation_enabled": "Enable site calibration",
+          "radiation_model": "Radiation model"
+        },
+        "description": "Parameters belong to this plant and radiation model. ICON gaps and the fallback automatically use GeoSphere's parameters. Analysed reference values are offered only for the matching location and plant. Save in the overview."
+      },
+      "radiation_parameters": {
+        "title": "Radiation factors",
+        "data": {
+          "beam_gain": "Direct radiation factor",
+          "diffuse_gain_diffuse_rich": "Diffuse factor in diffuse weather"
+        },
+        "description": "{model}: direct and diffuse factors before the inverter. The diffuse factor is blended in with increasing DHI/GHI. Next, configure each area's release delay."
+      },
+      "radiation_arrays": {
+        "title": "Shadow release per module area",
+        "data": {
+          "action": "Action",
+          "selected": "Select item"
+        },
+        "description": "{model}: edit each module area, then return to the overview to save."
+      },
+      "radiation_delay": {
+        "title": "Shadow release delay",
+        "data": {
+          "release_minutes": "Release delay after shadow ends (minutes)"
+        },
+        "description": "{model} · {array}: continuous sunlight required after the geometric shadow ends. A radiation model switch does not restart this delay."
+      },
       "diagnostics": {
         "title": "Radiation diagnostics",
         "data": {
@@ -103,7 +134,7 @@
           "retry_hours": "Retry interval after a horizon error (hours)",
           "profile": "Voibos horizon profile"
         },
-        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. Parallel comparison uses forecasts before automatic AC correction, with site parameters per model, and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
       }
     },
     "error": {
@@ -122,6 +153,37 @@
   },
   "options": {
     "step": {
+      "radiation_calibration": {
+        "title": "Site calibration",
+        "data": {
+          "radiation_enabled": "Enable site calibration",
+          "radiation_model": "Radiation model"
+        },
+        "description": "Parameters belong to this plant and radiation model. ICON gaps and the fallback automatically use GeoSphere's parameters. Analysed reference values are offered only for the matching location and plant. Save in the overview."
+      },
+      "radiation_parameters": {
+        "title": "Radiation factors",
+        "data": {
+          "beam_gain": "Direct radiation factor",
+          "diffuse_gain_diffuse_rich": "Diffuse factor in diffuse weather"
+        },
+        "description": "{model}: direct and diffuse factors before the inverter. The diffuse factor is blended in with increasing DHI/GHI. Next, configure each area's release delay."
+      },
+      "radiation_arrays": {
+        "title": "Shadow release per module area",
+        "data": {
+          "action": "Action",
+          "selected": "Select item"
+        },
+        "description": "{model}: edit each module area, then return to the overview to save."
+      },
+      "radiation_delay": {
+        "title": "Shadow release delay",
+        "data": {
+          "release_minutes": "Release delay after shadow ends (minutes)"
+        },
+        "description": "{model} · {array}: continuous sunlight required after the geometric shadow ends. A radiation model switch does not restart this delay."
+      },
       "diagnostics": {
         "title": "Radiation diagnostics",
         "data": {
@@ -223,7 +285,7 @@
           "retry_hours": "Retry interval after a horizon error (hours)",
           "profile": "Voibos horizon profile"
         },
-        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. Parallel comparison uses raw forecasts without calibration and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
+        "description": "Optional ICON-D2: 15-minute radiation where available, then GeoSphere. Temperature and wind stay from GeoSphere; cloud sources are recorded per interval. Parallel comparison uses forecasts before automatic AC correction, with site parameters per model, and additional calculation/storage. Save in the overview. GeoSphere Seamless: C-LAEF followed by ECMWF. Select 1–7 days, default 7. The provider determines the model transition. Incomplete calendar days have no full-day yield."
       }
     },
     "error": {
@@ -241,6 +303,12 @@
     }
   },
   "selector": {
+    "radiation_model": {
+      "options": {
+        "geosphere_seamless": "GeoSphere Seamless / Fallback",
+        "dwd_icon_d2": "ICON-D2 (15 min)"
+      }
+    },
     "weather_mode": {
       "options": {
         "geosphere": "GeoSphere Seamless (hourly)",
@@ -255,6 +323,7 @@
         "settings": "Forecast settings",
         "recording": "Archive and actual sensors",
         "calibration": "Automatic calibration",
+        "radiation_calibration": "Site calibration per weather model",
         "diagnostics": "Radiation diagnostics",
         "finish": "Save"
       }
