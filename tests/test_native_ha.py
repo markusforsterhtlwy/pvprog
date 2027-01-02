@@ -78,6 +78,11 @@ def ha_api(monkeypatch, tmp_path):
             self.listeners.append(listener)
             return lambda: None
 
+        def async_create_background_task(self, hass, target, name):
+            calls.append(("background", name))
+            target.close()
+            return None
+
     entries.ConfigEntry = Entry
     helpers = module("homeassistant.helpers")
     selectors = module("homeassistant.helpers.selector")
@@ -960,6 +965,7 @@ def test_comparison_error_is_diagnostic_and_does_not_break_current_forecast(
     monkeypatch.setattr(engine, "build_forecast", lambda *args: deepcopy(forecast_data))
     run(coordinator.async_config_entry_first_refresh())
     assert coordinator.last_update_success
+    run(coordinator.async_refresh_comparisons())
     assert coordinator.comparison_error == "archive locked"
     desc = next(d for d in ha_api.sensor.COMPARISON_DESCRIPTIONS if d.key == "comparison_status")
     sensor = ha_api.sensor.PVProgComparisonSensor(coordinator, desc)
@@ -1177,6 +1183,7 @@ def test_diagnostics_guardrails_do_not_break_forecast(
         monkeypatch.setattr(coordinator, "_diagnose", broken)
     run(coordinator.async_config_entry_first_refresh())
     assert coordinator.last_update_success and calls == [requested]
+    run(coordinator.async_refresh_diagnostics())
     assert coordinator.diagnostic_data["status"] == status
     if mode == "error":
         assert coordinator.diagnostic_error == "diagnostic disk offline"
@@ -1228,6 +1235,7 @@ def test_native_diagnostic_comparison_records_visibility_and_sensor_errors(
     monkeypatch.setattr(engine, "build_forecast", build)
     run(coordinator.async_config_entry_first_refresh())
     assert threads and threads[0] != get_ident()
+    run(coordinator.async_refresh_diagnostics())
     assert coordinator.diagnostic_data["groups"]["mixed"]["compared_intervals"] == 1
     descriptions = {desc.key: desc for desc in ha_api.sensor.DIAGNOSTIC_MODE_DESCRIPTIONS}
     sensor = ha_api.sensor.PVProgDiagnosticSensor(
@@ -1250,3 +1258,50 @@ def test_native_diagnostic_comparison_records_visibility_and_sensor_errors(
     assert sensor.available
     coordinator.diagnostic_data["period_end"] = (now - timedelta(hours=2)).isoformat()
     assert not sensor.available
+
+
+def test_setup_and_forecast_do_not_wait_for_pending_archive_analysis(
+    ha_api, config, forecast_data, monkeypatch
+):
+    engine = importlib.import_module("custom_components.pvprog._engine.forecast")
+    monkeypatch.setattr(engine, "build_forecast", lambda *a, **k: deepcopy(forecast_data))
+
+    async def scenario():
+        entered, release = asyncio.Event(), asyncio.Event()
+        created = []
+
+        async def pending(self):
+            entered.set()
+            await release.wait()
+
+        monkeypatch.setattr(
+            ha_api.coordinator.PVProgCoordinator, "async_refresh_diagnostics", pending
+        )
+        configured = settings(config.model_copy(update={"weather_mode": "icon_d2_hybrid"}))
+        configured["diagnostics"] = {"enabled": True}
+        entry = ha_api.Entry(configured)
+
+        def background(hass, target, name):
+            task = asyncio.create_task(target)
+            created.append(task)
+            return task
+
+        monkeypatch.setattr(entry, "async_create_background_task", background)
+        assert await asyncio.wait_for(ha_api.component.async_setup_entry(ha_api.hass, entry), 2)
+        coordinator = entry.runtime_data
+        assert coordinator.last_update_success
+        await asyncio.wait_for(entered.wait(), 2)
+        assert not created[0].done()
+        # An unfinished archive coroutine must not block forecast refresh either.
+        await asyncio.wait_for(coordinator.async_config_entry_first_refresh(), 2)
+        ha_api.ticks[0](datetime.now(timezone.utc))
+        ha_api.ticks[0](datetime.now(timezone.utc))
+        assert len(created) == 1
+        coordinator.async_stop_maintenance()
+        release.set()
+        await asyncio.wait_for(created[0], 2)
+        coordinator.async_start_maintenance()
+        assert len(created) == 1
+        assert coordinator._stopping.is_set()
+
+    run(scenario())

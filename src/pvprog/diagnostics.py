@@ -7,6 +7,7 @@ import sqlite3
 import zlib
 from bisect import bisect_left, bisect_right
 from datetime import datetime, timedelta, timezone
+from time import monotonic
 
 from .comparison import integrate_actuals, timestamp
 
@@ -237,7 +238,7 @@ def summary(rows, start, end):
     }
 
 
-def compare_archive(archive, plant, source, *, now=None):
+def compare_archive(archive, plant, source, *, now=None, max_seconds=None, stop_event=None):
     from .archive import utc_text
     from .calibration import plant_signature
 
@@ -249,6 +250,15 @@ def compare_archive(archive, plant, source, *, now=None):
     signature = plant_signature(plant)
     context = signature + ":" + source
     rows = []
+    deadline = None if max_seconds is None else monotonic() + max_seconds
+
+    def interrupted():
+        return (stop_event is not None and stop_event.is_set()) or (
+            deadline is not None and monotonic() >= deadline
+        )
+
+    complete = True
+    rejected = set()
     with archive._connection(now) as connection:
         measured = [
             json.loads(row[0])
@@ -265,8 +275,13 @@ def compare_archive(archive, plant, source, *, now=None):
         measured_times = [timestamp(row["recorded_at"]) for row in measured]
         last_id, last_prediction, last_configuration = None, None, None
         last_intervals = {}
-        cursor = begin
+        cursor = archive._diagnostic_cursors.get(context, begin)
+        if not begin <= cursor < end:
+            cursor = begin
         while cursor < end:
+            if interrupted():
+                complete = False
+                break
             right = cursor + timedelta(minutes=15)
             saved = connection.execute(
                 "SELECT payload_gzip FROM diagnostic_comparisons WHERE start=? AND context=?",
@@ -283,12 +298,13 @@ def compare_archive(archive, plant, source, *, now=None):
                     "status": "no_forecast",
                 }
                 candidates = connection.execute(
-                    "SELECT f.id, f.archived_at, f.payload_gzip FROM diagnostic_runs d "
-                    "JOIN forecasts f ON f.id=d.forecast_id "
+                    "SELECT d.forecast_id, d.archived_at FROM diagnostic_runs d "
+                    "LEFT JOIN diagnostic_contexts c ON c.forecast_id=d.forecast_id "
                     "WHERE d.archived_at<=? AND d.archived_at>=? "
                     "AND julianday(d.generated_at)<=julianday(?) "
                     "AND julianday(d.forecast_start)<=julianday(?) "
                     "AND julianday(d.forecast_end)>=julianday(?) "
+                    "AND (c.context IS NULL OR c.context=?) "
                     "ORDER BY julianday(d.generated_at) DESC, d.archived_at DESC",
                     (
                         utc_text(cursor),
@@ -296,14 +312,39 @@ def compare_archive(archive, plant, source, *, now=None):
                         utc_text(cursor),
                         utc_text(cursor),
                         utc_text(right),
+                        context,
                     ),
                 )
-                for record_id, archived_at, blob in candidates:
+                for record_id, archived_at in candidates:
+                    if interrupted():
+                        complete = False
+                        break
+                    if record_id in rejected:
+                        continue
                     try:
                         if record_id != last_id:
+                            stored = connection.execute(
+                                "SELECT payload_gzip FROM forecasts WHERE id=?", (record_id,)
+                            ).fetchone()
+                            if stored is None:
+                                rejected.add(record_id)
+                                continue
+                            blob = stored[0]
                             payload = json.loads(gzip.decompress(blob))
                             last_prediction = payload["forecast"]
                             last_configuration = payload["configuration"]
+                            saved_context = (
+                                plant_signature(last_configuration["plant"])
+                                + ":"
+                                + (last_configuration.get("actual_sensors", {}).get("power") or "")
+                            )
+                            connection.execute(
+                                "INSERT OR REPLACE INTO diagnostic_contexts VALUES (?, ?)",
+                                (record_id, saved_context),
+                            )
+                            if saved_context != context:
+                                rejected.add(record_id)
+                                continue
                             last_intervals = {
                                 timestamp(row["start"]): row
                                 for row in last_prediction["diagnostics"]["intervals"]
@@ -343,9 +384,14 @@ def compare_archive(archive, plant, source, *, now=None):
                         TypeError,
                         AttributeError,
                     ):
+                        if record_id != last_id:
+                            rejected.add(record_id)
                         last_id = None
                         result["status"] = "invalid_forecast"
                         continue
+                if not complete:
+                    # No candidate decision yet: do not pin a fake no_forecast result.
+                    break
                 connection.execute(
                     "INSERT INTO diagnostic_comparisons VALUES (?, ?, ?, ?) "
                     "ON CONFLICT(start, context) DO UPDATE SET payload_gzip=excluded.payload_gzip",
@@ -356,10 +402,25 @@ def compare_archive(archive, plant, source, *, now=None):
                         gzip.compress(json.dumps(result, allow_nan=False).encode(), mtime=0),
                     ),
                 )
-            if cursor >= end - timedelta(hours=24):
-                rows.append(result)
             cursor = right
-    return summary(rows, end - timedelta(hours=24), end)
+        if complete:
+            archive._diagnostic_cursors.pop(context, None)
+        else:
+            archive._diagnostic_cursors[context] = cursor
+        # A resumed chunk must include earlier chunks in the visible 24-hour
+        # summary, rather than silently dropping their already computed values.
+        rows = [
+            json.loads(gzip.decompress(row[0]))
+            for row in connection.execute(
+                "SELECT payload_gzip FROM diagnostic_comparisons WHERE context=? "
+                "AND start>=? AND start<? ORDER BY start",
+                (context, utc_text(end - timedelta(hours=24)), utc_text(end)),
+            )
+        ]
+    result = summary(rows, end - timedelta(hours=24), end)
+    if max_seconds is not None or stop_event is not None:
+        result["analysis_complete"] = complete
+    return result
 
 
 def recent_comparisons(archive, plant, source, limit=96):

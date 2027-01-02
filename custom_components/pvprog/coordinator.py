@@ -5,7 +5,7 @@ import sqlite3
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from threading import Lock
+from threading import Event, Lock
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -34,6 +34,7 @@ class PVProgCoordinator(DataUpdateCoordinator):
         self.configuration["plant"] = self.plant.model_dump(mode="json")
         self.actual_sensors = settings.get("actual_sensors", {})
         self.entry_id = entry.entry_id
+        self.entry = entry
         plant_id = UUID(settings["plant_id"]).hex
         self.data_dir = Path(hass.config.path(".storage", DOMAIN, plant_id))
         archive_settings = settings.get("archive", {})
@@ -68,6 +69,23 @@ class PVProgCoordinator(DataUpdateCoordinator):
         self._diagnostic_running = False
         self._worker_lock = Lock()
         self._force_horizon = False
+        self._maintenance_task = None
+        self._stopping = Event()
+        yesterday = (
+            datetime.now(timezone.utc).astimezone(ZoneInfo(self.plant.site.timezone)).date()
+            - timedelta(days=1)
+        ).isoformat()
+        self.comparison_data = {
+            "yesterday": {
+                "date": yesterday,
+                "status": "pending" if self.archive else "archive_disabled",
+            },
+            "days": [],
+        }
+        self.diagnostic_data = {
+            "status": self._diagnostic_inactive_status() or "waiting",
+            "groups": {},
+        }
         super().__init__(
             hass,
             LOGGER,
@@ -159,7 +177,20 @@ class PVProgCoordinator(DataUpdateCoordinator):
                 [], settings, status="archive_error", diagnostics={"error": str(error)}
             )
 
-    async def async_record_actuals(self):
+    def async_start_maintenance(self):
+        """One lifecycle-managed background job; never hold integration startup open."""
+        if self._stopping.is_set() or (
+            self._maintenance_task is not None and not self._maintenance_task.done()
+        ):
+            return
+        self._maintenance_task = self.entry.async_create_background_task(
+            self.hass, self.async_record_actuals(), "PVPROG archive analysis"
+        )
+
+    def async_stop_maintenance(self):
+        self._stopping.set()
+
+    async def async_record_actuals(self, *, refresh=True):
         if self.archive:
             observations = capture_actuals(self.hass, self.actual_sensors)
             if observations:
@@ -169,19 +200,12 @@ class PVProgCoordinator(DataUpdateCoordinator):
                 except (OSError, sqlite3.Error, ValueError) as error:
                     LOGGER.exception("Ist-Werte konnten nicht archiviert werden")
                     self.actuals_archive_error = str(error)
-        await self.async_refresh_comparisons()
-        await self.async_refresh_diagnostics()
+        if refresh and not self._stopping.is_set():
+            await self.async_refresh_comparisons()
+            await self.async_refresh_diagnostics()
 
-    def _diagnose(self, now):
-        from ._engine.diagnostics import compare_archive
-
-        return compare_archive(self.archive, self.plant, self.actual_sensors["power"], now=now)
-
-    async def async_refresh_diagnostics(self):
-        now = datetime.now(timezone.utc)
-        boundary = now - timedelta(minutes=5)
-        expected = boundary.replace(minute=boundary.minute // 15 * 15, second=0, microsecond=0)
-        inactive = (
+    def _diagnostic_inactive_status(self):
+        return (
             "disabled"
             if not self.diagnostics_enabled
             else "archive_disabled"
@@ -190,12 +214,31 @@ class PVProgCoordinator(DataUpdateCoordinator):
             if not self.actual_sensors.get("power")
             else None
         )
+
+    def _diagnose(self, now):
+        from ._engine.diagnostics import compare_archive
+
+        return compare_archive(
+            self.archive,
+            self.plant,
+            self.actual_sensors["power"],
+            now=now,
+            max_seconds=3.0,
+            stop_event=self._stopping,
+        )
+
+    async def async_refresh_diagnostics(self):
+        now = datetime.now(timezone.utc)
+        boundary = now - timedelta(minutes=5)
+        expected = boundary.replace(minute=boundary.minute // 15 * 15, second=0, microsecond=0)
+        inactive = self._diagnostic_inactive_status()
         if self._diagnostic_running:
             return
         if (
             self._diagnostic_updated
             and now - self._diagnostic_updated < timedelta(minutes=15)
             and (inactive or self.diagnostic_data.get("period_end") == expected.isoformat())
+            and self.diagnostic_data.get("analysis_complete", True)
         ):
             return
         self._diagnostic_running = True
@@ -259,10 +302,11 @@ class PVProgCoordinator(DataUpdateCoordinator):
             self.async_update_listeners()
 
     async def _async_update_data(self):
-        await self.async_refresh_comparisons()
-        await self.async_refresh_diagnostics()
+        LOGGER.debug("PVPROG: begin current forecast (%s)", self.plant.weather_mode)
         try:
-            return await self.hass.async_add_executor_job(self._compute)
+            data = await self.hass.async_add_executor_job(self._compute)
+            LOGGER.debug("PVPROG: current forecast ready")
+            return data
         except (OSError, ValueError, KeyError) as error:
             raise UpdateFailed(f"PVPROG forecast failed: {error}") from error
 

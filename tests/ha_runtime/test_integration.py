@@ -1,5 +1,6 @@
 """Real HA flow-manager and entity-platform tests. No network calls."""
 
+import asyncio
 from copy import deepcopy
 from datetime import datetime, timezone
 
@@ -100,11 +101,21 @@ async def test_real_platform_setup_reload_unload(hass, config, weather, monkeypa
     from pvprog.engine import calculate_forecast
 
     config = config.model_copy(update={"weather_mode": weather_mode})
+    stalled = weather_mode == "icon_d2_hybrid"
+    entered, release = asyncio.Event(), asyncio.Event()
+    if stalled:
+        from custom_components.pvprog.coordinator import PVProgCoordinator
+
+        async def pending_diagnostics(self):
+            entered.set()
+            await release.wait()
+
+        monkeypatch.setattr(PVProgCoordinator, "async_refresh_diagnostics", pending_diagnostics)
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     weather.hourly.index += pd.Timestamp(now).floor("h") - pd.Timestamp("2026-06-21T00:00Z")
     weather = type(weather)(weather.hourly, now, weather.source)
     data = calculate_forecast(config, weather, start=now)
-    monkeypatch.setattr(engine, "build_forecast", lambda *args: deepcopy(data))
+    monkeypatch.setattr(engine, "build_forecast", lambda *args, **kwargs: deepcopy(data))
     entry = MockConfigEntry(
         domain="pvprog",
         title="PV Test",
@@ -115,10 +126,14 @@ async def test_real_platform_setup_reload_unload(hass, config, weather, monkeypa
             "plant": config.model_dump(mode="json"),
             "refresh_minutes": 15,
             "labels": {"arrays": {}, "inverters": {}},
+            "diagnostics": {"enabled": stalled},
+            "actual_sensors": {"power": "sensor.test_pv"} if stalled else {},
         },
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
+    if stalled:
+        await asyncio.wait_for(entered.wait(), 2)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     coordinator = entry.runtime_data
@@ -150,7 +165,9 @@ async def test_real_platform_setup_reload_unload(hass, config, weather, monkeypa
     diagnostic_id = registry.async_get_entity_id(
         "sensor", "pvprog", f"{entry.entry_id}:plant:plant:diagnostic_status"
     )
-    assert diagnostic_id and hass.states.get(diagnostic_id).state == "disabled"
+    assert diagnostic_id and hass.states.get(diagnostic_id).state == (
+        "waiting" if stalled else "disabled"
+    )
     from homeassistant.components.energy.websocket_api import async_get_energy_platforms
 
     platforms = await async_get_energy_platforms(hass)

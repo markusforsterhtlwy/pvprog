@@ -30,6 +30,7 @@ class ForecastArchive:
         self.path, self.retention_days = path, retention_days
         self._lock = Lock()
         self._last_prune_day = None
+        self._diagnostic_cursors = {}
 
     @contextmanager
     def _connection(self, now):
@@ -64,6 +65,10 @@ class ForecastArchive:
                         forecast_end TEXT NOT NULL)""")
                     connection.execute("""CREATE INDEX IF NOT EXISTS diagnostic_runs_archived_at
                         ON diagnostic_runs(archived_at)""")
+                    # Separate additive table: older versions still insert five
+                    # values into diagnostic_runs, so do not add a column there.
+                    connection.execute("""CREATE TABLE IF NOT EXISTS diagnostic_contexts (
+                        forecast_id TEXT PRIMARY KEY, context TEXT NOT NULL)""")
                     connection.execute("""CREATE TABLE IF NOT EXISTS diagnostic_comparisons (
                         start TEXT NOT NULL, end TEXT NOT NULL, context TEXT NOT NULL,
                         payload_gzip BLOB NOT NULL, PRIMARY KEY(start, context))""")
@@ -86,6 +91,10 @@ class ForecastArchive:
                         )
                         connection.execute(
                             "DELETE FROM diagnostic_comparisons WHERE end < ?", (cutoff,)
+                        )
+                        connection.execute(
+                            "DELETE FROM diagnostic_contexts WHERE forecast_id NOT IN "
+                            "(SELECT id FROM forecasts)"
                         )
                 self._last_prune_day = today
             finally:
@@ -131,6 +140,18 @@ class ForecastArchive:
                         forecast["forecast_end"],
                     ),
                 )
+                try:
+                    from .calibration import plant_signature
+
+                    context = plant_signature(configuration["plant"]) + ":" + (
+                        configuration.get("actual_sensors", {}).get("power") or ""
+                    )
+                except (ValueError, KeyError, TypeError):
+                    context = None
+                if context is not None:
+                    connection.execute(
+                        "INSERT INTO diagnostic_contexts VALUES (?, ?)", (record_id, context)
+                    )
         return {"status": "ok", "id": record_id, "archived_at": archived_at}
 
     def save_actuals(self, observations, *, now=None):

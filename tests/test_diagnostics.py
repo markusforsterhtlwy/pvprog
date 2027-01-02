@@ -6,6 +6,7 @@ import sqlite3
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from threading import Event
 
 import pytest
 from test_comparison import observations
@@ -199,3 +200,90 @@ def test_full_week_has_complete_quarters_and_json_safe_missing_clouds(config, we
     assert len(data["diagnostics"]["intervals"]) == 672
     assert all(row["weather"]["cloud_cover"] is None for row in data["diagnostics"]["intervals"])
     json.dumps(data, allow_nan=False)
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_model_switch_does_not_repeatedly_unpack_incompatible_runs(
+    diagnostic_forecast, tmp_path, monkeypatch, legacy
+):
+    config, _, _, data = diagnostic_forecast
+    archive = ForecastArchive(tmp_path / "archive.sqlite3")
+    issued = datetime.fromisoformat(data["generated_at"])
+    for i in range(3):
+        archive.save_forecast(
+            data,
+            {"plant": config.model_dump(mode="json"), "actual_sensors": {"power": "sensor.pv"}},
+            "0.9.1",
+            now=issued + timedelta(seconds=i),
+        )
+    if legacy:
+        with sqlite3.connect(archive.path) as connection:
+            connection.execute("DELETE FROM diagnostic_contexts")
+    original = gzip.decompress
+    unpacked = []
+
+    def counted(blob):
+        decoded = original(blob)
+        if decoded.startswith(b'{"archive_schema_version":'):
+            unpacked.append(True)
+        return decoded
+
+    monkeypatch.setattr(gzip, "decompress", counted)
+    changed = config.model_copy(update={"weather_mode": "icon_d2_hybrid"})
+    now = datetime.fromisoformat(data["forecast_end"]) + timedelta(minutes=5)
+    result = compare_archive(archive, changed, "sensor.pv", now=now)
+    assert result["compared_intervals"] == 0
+    assert len(unpacked) == (3 if legacy else 0)
+    # The compatibility index is persistent across process restarts.
+    unpacked.clear()
+    compare_archive(ForecastArchive(archive.path), changed, "sensor.pv", now=now)
+    assert unpacked == []
+    with sqlite3.connect(archive.path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM forecasts").fetchone()[0] == 3
+
+
+def test_diagnostic_work_can_pause_and_resume_without_pin_of_missing_forecasts(
+    diagnostic_forecast, tmp_path
+):
+    config, _, _, data = diagnostic_forecast
+    archive = ForecastArchive(tmp_path / "archive.sqlite3")
+    _, _, start, end = seed(archive, config, data)
+    now = end + timedelta(minutes=5)
+    paused = compare_archive(archive, config, "sensor.pv", now=now, max_seconds=0)
+    assert paused["analysis_complete"] is False
+    with sqlite3.connect(archive.path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM diagnostic_comparisons").fetchone()[0] == 0
+    resumed = compare_archive(archive, config, "sensor.pv", now=now, max_seconds=30)
+    assert resumed["analysis_complete"] is True
+    assert resumed["groups"]["mixed"]["compared_intervals"] == 1
+    stopped = Event()
+    stopped.set()
+    assert not compare_archive(archive, config, "sensor.pv", now=now, stop_event=stopped)[
+        "analysis_complete"
+    ]
+
+
+def test_budgeted_diagnostics_advance_across_unfinished_chunks(
+    diagnostic_forecast, tmp_path, monkeypatch
+):
+    import pvprog.diagnostics as diagnostics
+
+    config, _, _, data = diagnostic_forecast
+    archive = ForecastArchive(tmp_path / "archive.sqlite3")
+    _, _, _, end = seed(archive, config, data)
+    now = end + timedelta(minutes=5)
+
+    def run_chunk():
+        ticks = iter(range(1000))
+        monkeypatch.setattr(diagnostics, "monotonic", lambda: next(ticks))
+        result = compare_archive(archive, config, "sensor.pv", now=now, max_seconds=4)
+        assert not result["analysis_complete"]
+        return next(iter(archive._diagnostic_cursors.values()))
+
+    first = run_chunk()
+    second = run_chunk()
+    assert second > first
+    # Unbounded completion includes the earlier chunks and clears the checkpoint.
+    result = compare_archive(archive, config, "sensor.pv", now=now)
+    assert result["groups"]["mixed"]["compared_intervals"] == 1
+    assert archive._diagnostic_cursors == {}

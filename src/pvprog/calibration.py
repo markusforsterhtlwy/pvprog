@@ -36,6 +36,10 @@ def plant_signature(plant):
     physical = Config.model_validate(plant).model_dump(mode="json")
     physical.pop("forecast_days")
     physical.pop("compare_weather_models")
+    # Keep the pre-0.10 GeoSphere signature, so upgrading does not invalidate
+    # every cached radiation comparison. Hybrid remains a separate context.
+    if physical["weather_mode"] == "geosphere":
+        physical.pop("weather_mode")
     physical["site"].pop("name")
     physical["arrays"].sort(key=lambda row: row["id"])
     physical["inverters"].sort(key=lambda row: row["id"])

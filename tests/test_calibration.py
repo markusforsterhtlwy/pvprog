@@ -263,3 +263,11 @@ def test_calibration_accepts_complete_counter_days_with_bridged_gaps(tmp_path, c
         config, {"energy": "sensor.pv"}, settings, "geosphere_seamless", now=now
     )
     assert len(samples) == 3
+
+
+def test_geosphere_signature_remains_compatible_with_091_archive_contexts(config):
+    # Golden compatibility key from the 0.9.1 example fixture. Changing an
+    # operational default must not discard the persisted radiation cache.
+    assert plant_signature(config) == (
+        "6041f00de3a9153cb0c8e68d6db764bd61ac099d2f95c22e530dcea39f8bd77d"
+    )
